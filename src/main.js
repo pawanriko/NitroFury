@@ -10,6 +10,7 @@ import {createCar,paints} from './car/chassis.js';
 import {createRace,stepRace,resetCar} from './game/race.js';
 import {updateCamera} from './camera/cameras.js';
 import {updateHud,debug,results} from './hud/hud.js';
+import {showCircuits} from './hud/tracks.js';
 import {createSparks} from './fx/particles.js';
 import {createAudio} from './audio/engine-audio.js';
 
@@ -23,6 +24,7 @@ catch {$('webgl-error').hidden=false;}
 if(renderer) run();
 
 function run() {
+  showCircuits();
   const audio=createAudio();
   addEventListener('keydown',audio.unlock);
   addEventListener('pointerdown',audio.unlock);
@@ -105,7 +107,7 @@ function run() {
   const input=bindInput(code=>{
     if(code==='KeyM') mute();
     if(code==='KeyP'||code==='Escape') {if(view) back();else panel('pause');return;}
-    if(view==='home' && (code==='Enter'||code==='KeyW'||code==='ArrowUp')) start();
+    if(view==='home' && (code==='Enter'&&!document.activeElement.closest('a')||code==='KeyW'||code==='ArrowUp')) start();
     if(view) return;
     if(code==='KeyL') {
       $('assist').checked=!prefs.racingLineAssist;
