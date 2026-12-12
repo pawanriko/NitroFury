@@ -3,7 +3,8 @@ export function bindInput(action) {
   const control={steer:0,throttle:0,brake:0};
   const debug=document.querySelector('#debug');
   function key(event) {
-    if(event.ctrlKey || event.altKey || event.metaKey) return;
+    // A key released while Alt/Ctrl/Meta is held must still clear the held set.
+    if(event.type==='keydown' && (event.ctrlKey || event.altKey || event.metaKey)) return;
     const code=event.code;
     if(event.type==='keydown' && (event.target.tagName==='SELECT' || event.target.tagName==='INPUT') && code!=='Escape') return;
     if(event.type==='keydown' && event.target.tagName==='BUTTON' && code==='Enter') return;
@@ -24,14 +25,16 @@ export function bindInput(action) {
     control.lookBack=held.has('KeyV');
     control.reset=held.has('KeyX');
   }
-  window.addEventListener('keydown',key);
-  window.addEventListener('keyup',key);
-  window.addEventListener('blur',()=>{
+  function clear() {
     held.clear();
     control.reset=control.lookBack=control.ersDeploy=control.drs=false;
     control.shift=0;
     control.throttle=control.brake=control.steer=0;
     debug.hidden=true;
-  });
+  }
+  control.clear=clear;
+  window.addEventListener('keydown',key);
+  window.addEventListener('keyup',key);
+  window.addEventListener('blur',clear);
   return control;
 }
