@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {profile,reward} from '../src/meta/economy.js';
+import {profile,reward,purchase} from '../src/meta/economy.js';
+test('garage rejects invalid, unaffordable and duplicate purchases',()=>{
+  const p={coins:400,ownedCars:[0]};
+  for(const id of [-1,9,8,0]) assert.equal(purchase(p,id),false);
+  assert.ok(purchase(p,1));
+  assert.equal(p.coins,0);
+  assert.equal(purchase(p,1),false);
+});
 import {createRace} from '../src/game/race.js';
 
 test('finish pays by rank once, first clear and level rewards persist',()=>{

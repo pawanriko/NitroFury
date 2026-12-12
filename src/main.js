@@ -14,6 +14,8 @@ import {showCircuits} from './hud/tracks.js';
 import {createSparks} from './fx/particles.js';
 import {createAudio} from './audio/engine-audio.js';
 import {active} from './track/catalog.js';
+import {garage} from './hud/garage.js';
+import {tune} from './meta/cars.js';
 import {profile,reward,saveProfile,xpStep} from './meta/economy.js';
 
 const $=id=>document.getElementById(id);
@@ -62,11 +64,23 @@ function run() {
   const sparks=createSparks(scene);
   const guide=createGuide(scene);
   const models=Array.from({length:20},(_,i)=>{
-    const m=createCar(i);
+    const m=createCar(i,i%9);
     scene.add(m);
     return m;
   });
   let race, mode=options.shot, view, last=0,accumulator=0,snap=true,hold=0;
+  let vehicleKey='0:0';
+  const selected=garage(player,wallet,(id,paint)=>{
+    const key=`${id}:${paint}`;
+    if(key===vehicleKey) return;
+    const old=models[0];
+    scene.remove(old);
+    const wing=old.children[5].material;
+    wing.map.dispose();wing.dispose();
+    scene.add(models[0]=createCar(0,id,paint));
+    vehicleKey=key;
+  });
+  selected();
   const sun=configureGraphics(renderer,scene,options.quality);
   $('volume').oninput=()=>{prefs.volume=+$('volume').value/100;save(prefs);};
   $('camera').onchange=()=>{mode=prefs.defaultCamera=$('camera').value;save(prefs);snap=true;};
@@ -86,6 +100,7 @@ function run() {
   };
   const dt=1/120;
   function panel(name) {
+    if(name==='garage'||view==='garage') selected();
     view=name;
     $('overlay').hidden=!name;
     $('race').hidden=!!name;
@@ -98,6 +113,7 @@ function run() {
   function load(config) {
     race=createRace({...config,seed:options.seed});
     for(const c of race.cars) c.color=paints[c.id%10];
+    for(const c of race.cars) c.tune=tune(c.id?c.id%9:player.selected);
     hold=accumulator=0;
     snap=true;
   }

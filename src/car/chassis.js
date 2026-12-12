@@ -59,8 +59,22 @@ function shell(x,sections,color) {
   geo.computeVertexNormals();
   paint(geo,color);
 }
-function chassis(color,index) {
+function chassis(color,index,variant) {
   const stripe=index%3===0 ? graphite : index%3===1 ? carbon : white;
+  if(variant) {
+    const width=.59+variant*.03;
+    shell(0,[[-2.15,.48,.61,.15],[-1.18,.51,width,.29],[.2,.48,width,.26],[1.45,.44,width,.22],[2.28,.31,.65,.12]],color);
+    for(const side of [-1,1]) {
+      for(const z of [-1.71,1.65]) {
+        box(side*.86,.758,z,.47,.075,.87,color);
+        box(side*.86,.66,z+.46,.47,.19,.13,color,.35);
+      }
+      box(side*.63,.47,2.24,.35,.065,.1,0xc6faff);
+      box(side*.48,.52,-2.16,.4,.064,.08,0xff1810);
+      if(variant%2) box(side*.64,.79,-1.25,.055,.47,1.15,stripe,-.32);
+    }
+    if(variant>2) shell(0,[[-1.4,.74,.45,.05],[-.36,.77,.57,.45],[.08,.77,.51,.41]],0x182534);
+  }
   box(0,.105,-.35,1.75,.068,3.13,carbon);
   shell(0,[[-2,.3,.12,.14],[-1.35,.45,.31,.33],[-.53,.5,.39,.42],
     [.5,.49,.37,.29],[1.44,.52,.22,.17],[2.47,.31,.105,.08],[2.5,.3,0,0]],color);
@@ -154,19 +168,20 @@ function wheel(compound,rear) {
   return tyres.get(key);
 }
 
-export function createCar(index=0) {
-  const color=paints[index%10];
-  if(!bodies.has(color)) {
+export function createCar(index=0,variant=0,paintId=index%10) {
+  const color=paints[paintId],key=`${variant}:${color}`;
+  if(!bodies.has(key)) {
     const material=gloss.clone();
     material.map=texture(512,256,c=>{
       c.fillStyle='white';c.fillRect(0,0,512,256);
       c.fillStyle='#171725';c.textAlign='center';c.font='italic 1000 83px Arial';
       c.fillText(['VOLT','ORBIT','ION','ZENIT','NORTH','VEGA','NOVA','KINETIC','PULSE','AIR'][index%10],256,157,288);
     });
-    bodies.set(color,{geo:chassis(color,index),material,far:distanceBody(color)});
+    bodies.set(key,{geo:chassis(color,index,variant),material,far:distanceBody(color)});
   }
   const model=new T.Group();
-  const {geo,material,far}=bodies.get(color);
+  model.scale.z=1+(variant%3)*.025;
+  const {geo,material,far}=bodies.get(key);
   const body=new T.Mesh(geo,material);
   model.add(body);
   const wheels=[];
@@ -184,6 +199,7 @@ export function createCar(index=0) {
     c.fillText(`NITRO / FURY   ${String(index+1).padStart(2,'0')}`,256,65,480);
   })}));
   flap.position.set(0,.963,-2.16);
+  flap.scale.x=1+variant*.025;
   const shadow=new T.Mesh(shadowGeo,shade);
   shadow.position.set(-.075,.032,-.1);
   model.add(flap,shadow);

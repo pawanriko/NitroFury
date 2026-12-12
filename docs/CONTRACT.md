@@ -136,6 +136,12 @@ Surface determination is a circuit/race query (`surfaceAt(s, d)`), consumed by v
 
 ## 4. Simulation step, vehicle and AI interfaces
 
+Career extension: optional `car.tune` contains dimensionless speed, acceleration,
+handling and nitro multipliers (identity for starter). `control.sensitivity`
+scales player steering lock only, default 1. `ers` powers the Nitro HUD.
+Race may own scoring and solo trial samples. Storage keys remain v1 with
+additive fields and backwards-compatible defaults.
+
 ### 4.1 Fixed-step loop (ADR-003, binding)
 
 ```text

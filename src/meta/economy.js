@@ -1,5 +1,12 @@
 export const profileKey='apex-gp.profile.v1';
 export const xpStep=300;
+export const prices=[0,400,650,900,1200,1500,1900,2300,2900];
+export function purchase(p,id) {
+  if(!Number.isInteger(id)||!Number.isFinite(prices[id])||p.coins<prices[id]||p.ownedCars.includes(id)) return false;
+  p.coins-=prices[id];
+  p.ownedCars.push(id);
+  return true;
+}
 export function profile(storage) {
   const p={coins:0,xp:0,level:1,ownedCars:[0],selected:0,carLevels:{},paint:{},
     careerStars:{},bestByTrack:{},claimedLevelRewards:[],wins:{}};

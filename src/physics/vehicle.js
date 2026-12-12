@@ -29,14 +29,15 @@ export function stepVehicle(car,input,track,dt) {
     if(car.gear<8 && v>ratios[car.gear]*.96) car.gear++;
     else if(car.gear>1 && v<ratios[car.gear-1]*.85) car.gear--;
   }
-  const g=grip(car);
+  const g=grip(car)*(car.tune?.handling??1);
   if(!car.drsAvailable || v<100/3.6 || input.brake) car.drsOpen=false;
   else if(input.drs) car.drsOpen=!car.drsOpen;
   input.drs=false;
   car.boost=!!(input.ersDeploy && input.throttle && !input.brake && car.ers>0 && !car.pitting);
   car.ers=Math.max(0,Math.min(100,car.ers+dt*(car.boost?-8:input.brake && v>0 ? v*.19 : 0)));
   const drag=.018;
-  const torque=(v>ratios[car.gear] ? 0 : (15-car.gear*.59)*(v<25?g:1))+(car.boost?3:0);
+  const cap=car.gear===8?(car.tune?.speed??1):1;
+  const torque=(v>ratios[car.gear]*cap ? 0 : (15-car.gear*.59)*(v<25?g:1)*(v>79?cap*cap:(car.tune?.accel??1)))+(car.boost?3*(car.tune?.nitro??1):0);
   const drive=input.brake ? (v>0 ? -(14+Math.min(14,v*.21))*g : -4) : input.throttle*torque;
   v += (drive - v*(drag+(car.drsOpen?.00081:.00093)*Math.abs(v)))*dt;
   if (!drive || drive*v<0) v=Math.sign(v)*Math.max(0,Math.abs(v)-1.8*dt);

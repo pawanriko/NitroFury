@@ -1,4 +1,15 @@
 *{box-sizing:border-box}
+#modes{margin-top:1.5em}
+#modes button{padding:0 .9em;min-height:3em}
+#fleet,#paint{display:grid;grid-template-columns:repeat(3,1fr);gap:.35em}
+#fleet button,#paint button{margin:0;padding:.35em;font-size:.75em;letter-spacing:0;display:block}
+#fleet button[aria-pressed=true],#paint button[aria-pressed=true]{border:2px solid #ff5737}
+#fleet svg{width:65%;display:block;margin:auto;stroke:none;fill:currentColor}
+#paint{grid-template-columns:repeat(5,1fr);margin-top:.8em}
+#paint button{min-height:2em}
+button:disabled{opacity:.65;cursor:default}
+#stats meter{width:50%;accent-color:coral}
+#garage{top:15%;max-height:82%}
 #wallet,#cash,#payout{color:#ffda6a;background:#10121de8;padding:.65em .85em;border-radius:5px;font-size:.88em;line-height:1.5}
 #cash{position:absolute;left:2.6%;bottom:29%;font-size:.76em}
 #payout:empty{display:none}
