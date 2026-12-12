@@ -26,6 +26,16 @@ const boards=['150','100','50','DRS'].map(text=>surface(128,96,c=>{
 
 export function addScenery(scene,quality) {
   const {range,int}=createRng(765);
+  const night=active.id==='bay',pine=active.id==='pine';
+  const facade=night && surface(256,512,c=>{
+    c.fillStyle='#0d1027';c.fillRect(0,0,256,512);
+    for(let y=8;y<512;y+=12) for(let x=6;x<254;x+=10) {
+      c.fillStyle=['#263d63','#192442','#172043','#ffc486','#83cafc','#213055'][int(0,6)];
+      c.fillRect(x,y,7,6);
+    }
+    c.fillStyle='#5ddfff';c.fillRect(0,0,256,4);
+    for(let x=0;x<256;x+=64) c.fillRect(x,0,1,512);
+  });
   const crowd=surface(1024,256,c=>{
     c.fillStyle='#393744';c.fillRect(0,0,1024,256);
     for(let y=0;y<256;y+=22) for(let x=0;x<1024;x+=13) {
@@ -44,6 +54,21 @@ export function addScenery(scene,quality) {
   const tree=surface(256,384,c=>{
     c.fillStyle='#463932';
     c.fillRect(123,130,11,254);
+    if(pine) {
+      for(let i=0;i<190;i++) {
+        const w=(7+i*.51)*range(.35,1.05)*(i%2?1:-1), y=7+i*1.64;
+        c.fillStyle=['#163d39','#26554a','#1d473c','#103632','#346451'][int(0,5)];
+        for(let j=0;j<70;j++) {
+          const t=j/70,x=128+t*w,b=y+t*(8+Math.abs(w)*.33);
+          c.fillRect(x+range(-4,3),b+range(-5,4),range(2,6),range(4,15));
+          if(j%3===0) {
+            c.fillStyle=t>.75?'#3c6c55':'#204d42';
+            c.fillRect(x,b-4,3,7);
+          }
+        }
+      }
+      return;
+    }
     for(let i=0;i<130;i++) {
       const y=range(21,268),x=128+range(-1,1)*Math.pow(y,.78);
       c.fillStyle=y>190?'#2e3528':'#444d2b';
@@ -56,7 +81,8 @@ export function addScenery(scene,quality) {
   },true);
   const box=new T.BoxGeometry(),plane=new T.PlaneGeometry();
   const rock=new T.DodecahedronGeometry(.5);
-  const matte=new T.MeshLambertMaterial(),lit=new T.MeshBasicMaterial({color:0xffedb9});
+  const matte=new T.MeshLambertMaterial(),lit=new T.MeshBasicMaterial({color:night?0xe6fbff:0xffedb9});
+  const neon=new T.MeshBasicMaterial({toneMapped:false});
   const batches=new Map(), dummy=new T.Object3D(), left=new T.Vector3();
   function add(s,d,height,w,h,l,color,shape=box,mat=matte,yaw=0,tilt=0) {
     track.getCentre(s,dummy.position).addScaledVector(track.getNormalLeft(s,left),d);
@@ -75,6 +101,20 @@ export function addScenery(scene,quality) {
   for(let s=0;s<track.trackLength;s+=12) {
     const grid=Math.abs(track.deltaS(s,0))<260;
     for(const side of [-1,1]) {
+      if(night) {
+        const accent=side<0?0x42e3ff:0xff4eac;
+        add(s,side*13.25,1.1,.58,.13,12.4,accent,box,neon);
+        if(s%48===0) {
+          add(s,side*14,5,.22,10,.22,steel);
+          add(s,side*11,10,6.3,.19,.35,steel);
+          add(s,side*9,9.82,2.5,.22,.64,0xffffff,box,lit);
+        }
+        if(s%36===0) {
+          const h=range(29,107),w=range(16,29),d=side*range(55,73);
+          add(s,d,h/2,w,h,w,0xffffff,box,facade);
+          add(s,d,h,w+.15,.6,w+.15,accent,box,neon);
+        }
+      }
       if(grid||Math.abs(track.getCurvature(s))>.006 || (s>backStart&&s<backEnd)) {
         for(let i=0;i<2;i++) {
           const t=s+6*i;
@@ -86,10 +126,18 @@ export function addScenery(scene,quality) {
       if(s%24===0) add(s,side*12.95,.55,7.8,.9,1,0xffffff,plane,signs[Math.floor(s/144)%3],-side*Math.PI/2);
       if(grid || stands.some(([a,b,d])=>side===d && s>a-20 && s<b+24)) continue;
       // Low retaining embankments hide the underside of the raised ribbon.
-      add(s,side*17,-6,10,12,16,0xb98058);
-      if(s%48===0) add(s,side*range(42,64),-3,range(21,48),range(16,40),range(27,58),0xa46a50,rock);
+      add(s,side*17,-9,10,18,16,pine?0x56734a:night?dark:0xb98058);
+      if(night) continue;
+      if(s%48===0) {
+        const offset=side*range(42,64);
+        add(s,offset,-3,range(21,48),range(16,40),range(27,58),pine?0x53645e:0xa46a50,rock);
+        if(!pine && s%144===0) {
+          const h=range(19,39);
+          for(let j=0;j<5;j++) add(s,offset,h*(j+.5)/5,33-j*3,h/5+.2,39-j*3,j%2?0xbc7350:0xa2573e);
+        }
+      }
       for(let j=0;j<3;j++) {
-        const distance=side*range(19,47), h=range(3,13);
+        const distance=side*range(19,47), h=pine?range(9,24):range(3,13);
         const tint=[0x3d4737,0x586037,0x353f31,0x6f693b][int(0,4)];
         for(const angle of [.6,2.17]) add(s+j*3,distance,h*.42,h*.78,h*1.35,1,0xffffff,plane,tree,angle);
         add(s+j*3,side*range(15,19),0,range(1,4),range(.8,2.6),3,tint,rock);
@@ -143,7 +191,7 @@ export function addScenery(scene,quality) {
     const mesh=new T.InstancedMesh(shape,mat,items.length);
     items.forEach(([matrix,color],i)=>{
       mesh.setMatrixAt(i,matrix);
-      if(mat===matte) mesh.setColorAt(i,tint.set(color));
+      if(mat===matte || mat===neon) mesh.setColorAt(i,tint.set(color));
     });
     mesh.computeBoundingSphere();
     mesh.castShadow=quality!=='low' && mat===matte;

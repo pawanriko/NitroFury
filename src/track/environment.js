@@ -1,6 +1,10 @@
 import * as T from 'three';
 import {createRng} from '../core/rng.js';
 import * as track from './circuit.js';
+import {active} from './catalog.js';
+
+const pine=active.id==='pine', night=active.id==='bay';
+const mist=night?'#333768':pine?'#b6dbe6':'#ffb783';
 
 // Bake the skyline once. One unlit cylinder replaces distant terrain and volumetric sky.
 export function addSky(scene,seed) {
@@ -9,41 +13,55 @@ export function addSky(scene,seed) {
   canvas.width=4096; canvas.height=1024;
   const c=canvas.getContext('2d');
   const gradient=c.createLinearGradient(0,0,0,740);
-  for (const [t,color] of [[0,'#214880'],[.49,'#648aba'],[.72,'#edaa8b'],[1,'#ffdfad']])
-    gradient.addColorStop(t,color);
+  const skyColors=night?['#020520','#111540','#403373','#fa7293']:
+    pine?['#10477f','#419bdb','#93d5ff','#fff8db']:['#214880','#648aba','#edaa8b','#ffdfad'];
+  [0,.49,.72,1].forEach((t,i)=>gradient.addColorStop(t,skyColors[i]));
   c.fillStyle=gradient;
   c.fillRect(0,0,4096,1024);
   const halo=c.createRadialGradient(2180,610,25,2180,610,290);
-  halo.addColorStop(0,'#ffef94');
-  halo.addColorStop(1,'#ffad4500');
+  halo.addColorStop(0,night?'#9bbcff':pine?'#ffffff':'#ffef94');
+  halo.addColorStop(1,night||pine?'#d7ecff00':'#ffad4500');
   c.fillStyle=halo;
   c.fillRect(0,0,4096,1024);
-  for(let i=0;i<70;i++) {
+  if(night) for(let i=0;i<1600;i++) {
+    c.fillStyle='#c8e5ff99';c.fillRect(range(0,4096),range(200,580),range(.5,2),1.5);
+  }
+  for(let i=0;i<(night?12:70);i++) {
     const x=range(0,4096), y=range(330,640), w=range(12,105);
     for(let j=0;j<55;j++) {
       const t=range(-1,1);
-      c.fillStyle=j<35?'#ffe3c21a':'#ffcf9626';
+        c.fillStyle=pine?'#ffffff24':night?'#979fff0a':j<35?'#ffe3c21a':'#ffcf9626';
       c.beginPath();
       c.ellipse(x+t*w,y-(1-t*t)*w*range(0,.115),range(.09,.5)*w,range(.007,.044)*w,0,0,Math.PI*2);
       c.fill();
     }
   }
   c.fillStyle='#fffbd6';
-  c.beginPath();c.arc(2180,610,39,0,Math.PI*2);c.fill();
-  for (const [layer,color] of ['#d98a73','#a9635b','#734657','#45354d'].entries()) {
+  c.beginPath();c.arc(2180,night?542:610,night?19:39,0,Math.PI*2);c.fill();
+  const layers=night?['#322960','#25234b','#171b42','#111432']:
+    pine?['#e8f5ff','#7296b6','#446b82','#254f58']:['#d98a73','#a9635b','#734657','#45354d'];
+  for (const [layer,color] of layers.entries()) {
     c.fillStyle=color;
     c.beginPath();c.moveTo(0,1024);
     for(let x=0;x<=4096;x++) {
       const t=x*Math.PI/2048;
       const peaks=Math.sin(t*9+layer*9)*26+Math.cos(t*21+layer)*11+Math.sin(t*53)*4;
       const mesa=Math.min(1,Math.max(0,(Math.sin(t*13+layer*5)-.52)*7))*30;
-      c.lineTo(x,644+layer*22+peaks-mesa+range(-2,2)+Math.sin(t*121)*4+Math.sin(t*351)*1.6);
+      const ridge=pine?600+layer*35+peaks*(2.7-layer*.44):644+layer*22+peaks-mesa;
+      c.lineTo(x,ridge+range(-2,2)+Math.sin(t*121)*4+Math.sin(t*351)*1.6);
     }
     c.lineTo(4096,1024);c.fill();
   }
-  const haze=c.createLinearGradient(0,640,0,720);
-  haze.addColorStop(0,'#ffac7800');
-  haze.addColorStop(1,'#ffac78');
+  if(night) for(let x=0;x<4096;x+=range(12,38)) {
+    const y=range(510,675), w=range(16,48);
+    c.fillStyle='#101433';c.fillRect(x,y,w,740-y);
+    c.fillStyle=x%4<2?'#73e8ff':'#ff60ad';c.fillRect(x,y,w,2);
+    for(let j=y+6;j<710;j+=6) for(let i=x+3;i<x+w-3;i+=5)
+      if(range(0,1)<.38) c.fillRect(i,j,2,2);
+  }
+  const haze=c.createLinearGradient(0,625,0,720);
+  haze.addColorStop(0,mist+'00');
+  haze.addColorStop(1,mist);
   c.fillStyle=haze;
   c.fillRect(0,640,4096,384);
   const map=new T.CanvasTexture(canvas);
@@ -53,9 +71,9 @@ export function addSky(scene,seed) {
   sky.rotation.y=Math.PI;
   sky.renderOrder=10; // Early depth rejection behind the track and opaque scenery.
   scene.add(sky);
-  scene.fog=new T.FogExp2(0xffbf92,.00445);
-  scene.add(new T.HemisphereLight(0xe4eeff,0xc78067,1.88));
-  const sun=new T.DirectionalLight(0xffe2ba,3.1);
+  scene.fog=new T.FogExp2(mist,.00445);
+  scene.add(new T.HemisphereLight(night?0xabcaff:0xe4eeff,night?0xa151bb:pine?0x70886c:0xc78067,1.88));
+  const sun=new T.DirectionalLight(night?0xcceaff:pine?0xfff7e7:0xffe2ba,night?1.65:3.1);
   sun.position.set(2,4,10);
   scene.add(sun);
   return sky;
@@ -89,8 +107,9 @@ export function addRoad(scene) {
   const centre=new T.Vector3(), left=new T.Vector3(), color=new T.Color();
   function strip(s,t,a,b,y,paint) {
     const i=positions.length/3;
-    color.set(paint);
     for (const distance of [s,t]) {
+      color.set(paint);
+      if(night) color.multiplyScalar(.87+.55*Math.cos(distance/track.trackLength*2*Math.PI*100));
       track.getCentre(distance,centre);
       track.getNormalLeft(distance,left);
       for(const d of [a,b]) {
@@ -129,9 +148,9 @@ export function addRoad(scene) {
         continue;
       }
       strip(s,t,side*7.5,side*7.25,0,0xffedce);
-      strip(s,t,side*7.5,side*8.45,0,i%2 ? 0xff562a : 0xffe7c6);
-      strip(s,t,side*8.45,side*12,0,0x897574);
-      strip(s,t,side*12,side*16,0,0xb68a69);
+      strip(s,t,side*7.5,side*8.45,0,i%2 ? night?0xff2191:pine?0x009a86:0xff562a : 0xfff5e8);
+      strip(s,t,side*8.45,side*12,0,night?0x3459a3:pine?0x578568:0x897574);
+      strip(s,t,side*12,side*16,0,night?0x544575:pine?0x64874a:0xb68a69);
       if(i%6===0) strip(s,t,side*6.85,side*6.7,.008,0xe1b388);
     }
   }
@@ -143,7 +162,7 @@ export function addRoad(scene) {
     for(const side of [-1,1]) strip(s-1,s+3,d+side*1.25,d+side*1.4,.017,0xf8ece0);
   }
   flush();
-  const ground=new T.Mesh(new T.PlaneGeometry(4000,4000),new T.MeshBasicMaterial({color:0xbc805c,toneMapped:false}));
+  const ground=new T.Mesh(new T.PlaneGeometry(4000,4000),new T.MeshBasicMaterial({color:night?0x19182e:pine?0x54794c:0xbc805c,toneMapped:false}));
   ground.rotation.x=-Math.PI/2; ground.position.y=-.04;
   scene.add(ground);
   const postGeo=new T.BoxGeometry(.4,1.15,5.3),postMaterial=new T.MeshLambertMaterial();
