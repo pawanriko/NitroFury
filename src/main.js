@@ -59,9 +59,7 @@ function run() {
       accumulator-=dt;
     }
     const simMs=performance.now()-start;
-    model.position.copy(car.pos);
-    model.rotation.y=car.yaw;
-    model.children[1].rotation.y=model.children[2].rotation.y=-car.steerVisual;
+    model.sync(car,(track.getCentreY(car.s+2)-track.getCentreY(car.s-2))/4);
     updateCamera(camera,car,mode,snap ? 0 : elapsed);
     snap=false;
     sky.position.copy(camera.position);

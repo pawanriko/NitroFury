@@ -1,47 +1,159 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
-export function createCar() {
-  const car=new T.Group(), parts=[];
-  const red=0xff3014, black=0x191621, white=0xfff7eb;
-  function box(x,y,z,w,h,l,paint) {
-    const geo=new T.BoxGeometry(w,h,l).translate(x,y,z);
-    const rgb=new T.Color(paint);
-    const colors=[];
-    for(let i=0;i<geo.attributes.position.count;i++) colors.push(rgb.r,rgb.g,rgb.b);
-    geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-    parts.push(geo);
+export const paints=['#ff2816','#14d3ce','#273eeb','#ffc01f','#f1f3ff','#6c45ed','#fc5994','#2db366','#ff6605','#60bcff'];
+const carbon=0x242632, graphite=0x454754, white=0xfff7e8;
+const up=new T.Vector3(0,1,0);
+const rubber=new T.MeshPhongMaterial({vertexColors:true,specular:0x252531,shininess:13});
+const gloss=new T.MeshPhongMaterial({vertexColors:true,specular:0x888493,shininess:54,side:T.DoubleSide});
+
+function texture(w,h,draw) {
+  const canvas=document.createElement('canvas');
+  canvas.width=w;canvas.height=h;
+  draw(canvas.getContext('2d'));
+  const map=new T.CanvasTexture(canvas);
+  map.colorSpace=T.SRGBColorSpace;
+  return map;
+}
+const shade=new T.MeshBasicMaterial({map:texture(128,256,c=>{
+  c.scale(1,2);
+  const g=c.createRadialGradient(64,64,29,64,64,64);
+  g.addColorStop(0,'#070612');g.addColorStop(.62,'#070612ba');g.addColorStop(1,'#07061200');
+  c.fillStyle=g;c.fillRect(0,0,128,128);
+}),transparent:true,depthWrite:false});
+const shadowGeo=new T.PlaneGeometry(3.7,7.4).rotateX(-Math.PI/2);
+const wingGeo=new T.BoxGeometry(1.45,.215,.2);
+const parts=[];
+function paint(geo,color) {
+  const rgb=new T.Color(color), data=new Float32Array(geo.attributes.position.count*3);
+  for(let i=0;i<data.length;i+=3) rgb.toArray(data,i);
+  geo.setAttribute('color',new T.BufferAttribute(data,3));
+  parts.push(geo.index ? geo.toNonIndexed() : geo);
+}
+function merge() {
+  const geometry=mergeGeometries(parts);
+  parts.length=0;
+  return geometry;
+}
+function box(x,y,z,w,h,l,color,angle=0) {
+  paint(new T.BoxGeometry(w,h,l).rotateX(angle).translate(x,y,z),color);
+}
+function rod(a,b,r,color=carbon) {
+  const start=new T.Vector3(...a), end=new T.Vector3(...b);
+  const dir=end.clone().sub(start);
+  const geo=new T.CylinderGeometry(r,r,dir.length(),7);
+  geo.applyQuaternion(new T.Quaternion().setFromUnitVectors(up,dir.normalize()));
+  paint(geo.translate(...start.lerp(end,.5).toArray()),color);
+}
+// Cross-sections: longitudinal position, centre height, half width, half height.
+function shell(x,sections,color) {
+  const geo=new T.PlaneGeometry(1,1,16,sections.length-1);
+  sections.forEach(([z,y,w,h],row)=>{
+    for(let i=0;i<=16;i++) {
+      const a=i*Math.PI/8;
+      geo.attributes.position.setXYZ(row*17+i,x+w*Math.cos(a),y+h*Math.sin(a),z);
+    }
+  });
+  geo.computeVertexNormals();
+  paint(geo,color);
+}
+function chassis(color) {
+  box(0,.105,-.35,1.75,.068,3.13,carbon);
+  shell(0,[[-2,.3,.12,.14],[-1.35,.45,.31,.33],[-.53,.5,.39,.42],
+    [.5,.49,.37,.29],[1.44,.52,.22,.17],[2.47,.31,.105,.08],[2.5,.3,0,0]],color);
+  shell(0,[[-1.94,.54,.035,.02],[-1.34,.68,.16,.2],[-.55,.84,.22,.4],[-.42,.84,.19,.38]],color);
+  shell(0,[[-.44,1.07,.15,.145],[-.396,1.07,.125,.12],[-.39,1.07,0,0]],carbon);
+  shell(0,[[-.51,.77,.19,.08],[-.24,.76,.314,.107],[.38,.76,.29,.087],[.51,.74,.06,.035]],carbon);
+  paint(new T.SphereGeometry(.177,18,12).translate(0,.92,-.075),0xffbd13);
+  paint(new T.SphereGeometry(.18,18,5,0,Math.PI*2,1.12,.69).translate(0,.92,-.061),0x152342);
+  paint(new T.TorusGeometry(.34,.026,6,22,Math.PI).rotateX(Math.PI/2).scale(1,1,1.45).translate(0,1.13,.015),carbon);
+  rod([0,1.13,.51],[0,.72,.63],.023);
+  rod([0,.64,-1.96],[0,1,-1.96],.037);
+  box(0,.78,-2.08,1.52,.064,.37,carbon,.18);
+  box(0,.49,-2,1.37,.04,.28,graphite,.23);
+  box(0,.335,-2.04,.15,.19,.075,0xff1000);
+  box(0,.23,-2,1.23,.06,.43,carbon,.25);
+  for(let i=0;i<3;i++) box(0,.12+i*.065,2.49-i*.135,1.98,.038,.19,i===1?color:carbon,.25);
+  for(const side of [-1,1]) {
+    const x=side*.525;
+    shell(x,[[-1.55,.25,.045,.06],[-.98,.32,.2,.16],[-.32,.415,.322,.25],
+      [.34,.48,.315,.23],[.49,.49,.24,.155],[.505,.49,0,0]],color);
+    box(x,.498,.49,.4,.197,.055,carbon);
+    rod([side*.34,1.13,.015],[side*.295,.75,-.44],.032);
+    rod([side*.34,.67,.35],[side*.72,.8,.32],.016);
+    box(side*.71,.804,.32,.198,.086,.11,color);
+    box(side*.71,.804,.26,.172,.063,.012,0x798597);
+    box(side*.755,.796,-2.06,.049,.59,.47,color);
+    box(side*.98,.23,2.36,.046,.28,.54,color);
+    box(side*.86,.167,-.39,.041,.095,2.41,graphite);
+    rod([side*.83,.53,.24],[side*.7,.43,-.98],.027,white);
+    for(let i=0;i<4;i++) box(side*(.19+i*.15),.156,-1.99,.026,.19,.52,carbon);
+    for(const z of [1.65,-1.71]) {
+      for(const h of [.22,.48]) for(const dz of [-.49,.49])
+        rod([side*.17,h,z+dz],[side*.86,h*.8+.09,z],.024);
+      rod([side*.14,.66,z],[side*.86,.22,z],.022,graphite);
+    }
   }
-  box(0,.18,0,1.65,.16,3.55,black);
-  box(0,.4,0,1.32,.42,2.85,red);
-  box(0,.61,-.86,.54,.47,1.34,red);
-  box(0,.861,-.86,.13,.04,1.34,white);
-  box(0,.61,.24,.64,.18,.79,black);
-  box(0,.78,.06,.37,.34,.37,0xffbd16);
-  box(0,.45,1.5,.42,.32,1.4,red);
-  box(0,.62,1.5,.12,.03,1.4,white);
-  box(0,.21,2.13,1.98,.13,.4,black);
-  box(0,.87,-1.82,1.57,.17,.36,black);
-  box(0,.973,-1.82,1.57,.04,.36,red);
-  box(0,.43,-1.82,.2,.12,.1,0xff1300);
-  for (const side of [-1,1]) {
-    box(.78*side,.84,-1.82,.055,.4,.46,red);
-    box(.25*side,.57,-1.78,.064,.64,.18,black);
-    box(.49*side,.616,-.24,.1,.022,2.1,white);
-    box(.7*side,.7,.7,.22,.1,.1,red);
-    box(.5*side,.33,1.55,.62,.07,.15,black);
+  return merge();
+}
+
+const tyres=new Map(), bodies=new Map();
+function wheel(compound,rear) {
+  const key=compound+rear;
+  if(!tyres.has(key)) {
+    const w=rear?.214:.17;
+    const profile=[[.25,-w],[.332,-w],[.354,-w+.016],[.36,-w+.045],[.361,0],[.36,w-.045],[.354,w-.016],[.332,w],[.25,w]];
+    paint(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),28).rotateZ(Math.PI/2),0x33313a);
+    paint(new T.CylinderGeometry(.258,.258,w*2,28).rotateZ(Math.PI/2),carbon);
+    for(const s of [-1,1]) {
+      for(const r of [.268,.314]) paint(new T.TorusGeometry(r,.006,4,28).rotateY(Math.PI/2)
+        .translate(s*w,0,0),{S:0xff3121,M:0xffbe17,H:white}[compound]);
+      paint(new T.TorusGeometry(.217,.012,4,28).rotateY(Math.PI/2).translate(s*w,0,0),graphite);
+      for(let i=0;i<8;i++) {
+        const a=i*Math.PI/4;
+        rod([s*w,0,0],[s*w,.207*Math.sin(a),.207*Math.cos(a)],.012,graphite);
+      }
+    }
+    paint(new T.CylinderGeometry(.067,.067,2*w+.04,10).rotateZ(Math.PI/2),0x989799);
+    tyres.set(key,merge());
   }
-  car.add(new T.Mesh(mergeGeometries(parts),new T.MeshLambertMaterial({vertexColors:true})));
-  const tyre=new T.CylinderGeometry(.37,.37,.42,18).rotateZ(Math.PI/2);
-  const rubber=new T.MeshLambertMaterial({color:0x24212b,flatShading:true});
-  for(const z of [1.55,-1.39]) for(const side of [-1,1]) {
-    const wheel=new T.Mesh(tyre,rubber);
-    wheel.position.set(side*.87,.37,z);
-    car.add(wheel);
+  return tyres.get(key);
+}
+
+export function createCar(index=0) {
+  const color=paints[index%10];
+  if(!bodies.has(color)) bodies.set(color,chassis(color));
+  const model=new T.Group();
+  model.add(new T.Mesh(bodies.get(color),gloss));
+  const wheels=[];
+  for(const z of [1.65,-1.71]) for(const side of [-1,1]) {
+    const mesh=new T.Mesh(wheel('M',z<0),rubber);
+    mesh.position.set(side*.875,.36,z);
+    mesh.rotation.order='YXZ';
+    wheels.push(mesh);
+    model.add(mesh);
   }
-  const shadow=new T.Mesh(new T.PlaneGeometry(2.22,4.1),new T.MeshBasicMaterial({color:0x160f1a,transparent:true,opacity:.55}));
-  shadow.rotation.x=-Math.PI/2;
-  shadow.position.set(.11,.03,-.17);
-  car.add(shadow);
-  return car;
+  const flap=new T.Mesh(wingGeo,new T.MeshPhongMaterial({map:texture(512,80,c=>{
+    c.fillStyle='#141622';c.fillRect(0,0,512,80);
+    c.fillStyle=color;c.fillRect(0,0,512,8);
+    c.fillStyle='white';c.font='italic 900 60px Arial';c.textAlign='center';
+    c.fillText(`A P E X   /   ${String(index+1).padStart(2,'0')}`,256,65);
+  })}));
+  flap.position.set(0,.963,-2.16);
+  const shadow=new T.Mesh(shadowGeo,shade);
+  shadow.position.set(-.075,.032,-.1);
+  model.add(flap,shadow);
+  let compound='M';
+  model.sync=(car,slope)=>{
+    model.position.copy(car.pos);
+    model.rotation.set(-slope,car.yaw,0,'YXZ');
+    flap.rotation.x=car.drsOpen ? -1.38 : -.15;
+    for(let i=0;i<4;i++) {
+      if(compound!==car.compound) wheels[i].geometry=wheel(car.compound,i>=2);
+      wheels[i].rotation.x=car.wheelAngle;
+      if(i<2) wheels[i].rotation.y=-car.steerVisual;
+    }
+    compound=car.compound;
+  };
+  return model;
 }
