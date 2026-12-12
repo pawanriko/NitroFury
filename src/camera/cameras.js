@@ -20,9 +20,9 @@ export function updateCamera(camera,car,mode,dt) {
   const cockpit=mode==='cockpit', wide=mode==='wide'||mode==='grid';
   const rear=mode==='rear';
   const pod=mode==='tvpod';
-  const back=rear ? 2.5 : pod ? .9 : cockpit ? -.12 : wide ? 14 : 6.25+fraction*.75;
-  const side=wide ? 13 : 0;
-  eye.set(side*z-back*x,cockpit ? .973 : pod ? 1.51 : wide ? 9 : 2.23,-side*x-back*z).add(car.pos);
+  const back=rear ? 2.5 : pod ? .9 : cockpit ? -.12 : wide ? 16 : 6.25+fraction*.75;
+  const side=wide ? 9 : 0;
+  eye.set(side*z-back*x,cockpit ? .973 : pod ? 1.51 : wide ? 12 : 2.23,-side*x-back*z).add(car.pos);
   // Follow forward motion directly so damping only smooths changes in direction.
   if(dt) camera.position.sub(previous).add(car.pos);
   previous.copy(car.pos);
