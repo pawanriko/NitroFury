@@ -21,6 +21,5 @@ export function makeMap(canvas) {
     }
     for(const car of cars) if(car!==player) marker(car,6,car.color);
     marker(player,11,'#ff4725');
-    c.strokeStyle='white';c.lineWidth=4;c.stroke();
   };
 }

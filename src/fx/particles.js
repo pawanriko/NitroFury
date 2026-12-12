@@ -13,6 +13,7 @@ export function createSparks(scene) {
   sparks.frustumCulled=false;
   scene.add(sparks);
   return (car,dt)=>{
+    if(dt<=0) {life.fill(0);sparks.visible=false;return;}
     let emit=car.impact>0 ? 4 : 0;
     let active=false;
     for(let i=0;i<count;i++) {
