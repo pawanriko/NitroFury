@@ -132,6 +132,7 @@ function run() {
   window.addEventListener('resize',resize);
   document.addEventListener('visibilitychange',()=>{
     last=0;
+    if(document.hidden) input.clear();
     if(document.hidden&&!view) panel('pause');
   });
   document.querySelector('main').hidden=false;
