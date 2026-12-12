@@ -1,4 +1,4 @@
-# APEX GP → Asphalt-style upgrade plan (A1–A8)
+# NitroFury — arcade career upgrade plan (A1–A8)
 
 Goal: evolve the single-race prototype into an arcade career racer in the
 spirit of Asphalt Legends — garage, coins, car classes, upgrades, career

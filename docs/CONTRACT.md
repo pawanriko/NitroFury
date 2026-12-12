@@ -1,4 +1,4 @@
-# CONTRACT — APEX GP (working title) binding interfaces
+# CONTRACT — NitroFury binding interfaces
 
 **Status:** v1 approved for M0. Written before any track/vehicle code (plan §0/§17 M0 gate).
 **Source spec:** `C:\Users\zecxo\.opencode\plan\f1-racing-game-plan.md` (v2, §16A expanded here).

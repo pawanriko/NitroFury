@@ -18,7 +18,7 @@ function label(text,background='#181925',ink='#fff') {
     c.fillText(text,256,66,470);
   });
 }
-const signs=[label('APEX   /   GP'),label('VELOCITY','#fa3a1d'),label('ORBIT','#003e50','#66ffed')];
+const signs=[label('NITRO / FURY'),label('VELOCITY','#fa3a1d'),label('ORBIT','#003e50','#66ffed')];
 const boards=['150','100','50','DRS'].map(text=>surface(128,96,c=>{
   c.fillStyle='#f8f6ec';c.fillRect(0,0,128,96);
   c.fillStyle='#12131d';c.textAlign='center';c.font='900 58px Arial';c.fillText(text,64,69,113);

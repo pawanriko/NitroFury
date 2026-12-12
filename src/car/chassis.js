@@ -181,7 +181,7 @@ export function createCar(index=0) {
     c.fillStyle='#141622';c.fillRect(0,0,512,80);
     c.fillStyle=color;c.fillRect(0,0,512,8);
     c.fillStyle='white';c.font='italic 900 60px Arial';c.textAlign='center';
-    c.fillText(`A P E X   /   ${String(index+1).padStart(2,'0')}`,256,65);
+    c.fillText(`NITRO / FURY   ${String(index+1).padStart(2,'0')}`,256,65,480);
   })}));
   flap.position.set(0,.963,-2.16);
   const shadow=new T.Mesh(shadowGeo,shade);

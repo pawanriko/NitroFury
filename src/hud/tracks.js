@@ -1,7 +1,7 @@
 import {active,circuits,projection} from '../track/catalog.js';
 
 export function showCircuits() {
-  document.title=`APEX GP — ${active.name}`;
+  document.title=`NitroFury — ${active.name}`;
   document.body.dataset.track=active.id;
   document.getElementById('name').textContent=active.name.replace(' ','\n');
   document.getElementById('km').textContent=`${(active.length/1000).toFixed(2)} KM`;
