@@ -13,7 +13,8 @@ import {updateHud,debug,results} from './hud/hud.js';
 import {showCircuits} from './hud/tracks.js';
 import {createSparks} from './fx/particles.js';
 import {createAudio} from './audio/engine-audio.js';
-import {active} from './track/catalog.js';
+import {active,circuits} from './track/catalog.js';
+import {events,eligible,grade,total} from './meta/career.js';
 import {garage} from './hud/garage.js';
 import {tune} from './meta/cars.js';
 import {profile,reward,saveProfile,xpStep} from './meta/economy.js';
@@ -99,7 +100,25 @@ function run() {
     resize();
   };
   const dt=1/120;
+  let event;
+  function career() {
+    $('season').textContent=`Career · ${total(player)}/36 ★`;
+    $('events').replaceChildren();
+    for(const e of events) {
+      const b=document.createElement('button');
+      const name=circuits.find(c=>c.id===e.track).name;
+      b.disabled=!eligible(player,e);
+      const stars=player.careerStars[e.id]||0;
+      b.textContent=`${e.id+1}. ${name} · ${e.tier} · ${e.laps}L · ${e.speed} km/h | ${b.disabled?e.stars+' ★ required':'★'.repeat(stars)+'☆'.repeat(3-stars)}`;
+      b.onclick=()=>{
+        if(e.track===active.id) {event=e;start();}
+        else location.search=`?track=${e.track}&event=${e.id}`;
+      };
+      $('events').append(b);
+    }
+  }
   function panel(name) {
+    if(name==='career') career();
     if(name==='garage'||view==='garage') selected();
     view=name;
     $('overlay').hidden=!name;
@@ -118,11 +137,12 @@ function run() {
     snap=true;
   }
   function home() {
+    event=null;
     load({auto:true,count:1,at:track.trackLength-120});
     panel('home');
   }
   function start() {
-    load({laps:+$('laps').value,pace:+$('pace').value,position:+$('position').value,
+    load({laps:event?.laps??+$('laps').value,pace:event?.pace??+$('pace').value,position:event?10:+$('position').value,
       compound:$('compound').value,next:$('next').value});
     mode=$('camera').value;
     race.prevThrottle=!!input.throttle;
@@ -156,7 +176,15 @@ function run() {
   if(location.search.includes('shot=')) {
     load(options.shot==='grid' ? {} : {count:1,at:options.at});
     panel(null);
-  } else home();
+  } else {
+    const url=new URL(location.href);
+    const requested=events[url.searchParams.get('event')];
+    if(requested?.track===active.id && eligible(player,requested)) {
+      event=requested;
+      url.searchParams.delete('event');history.replaceState(null,'',url);
+      start();
+    } else home();
+  }
   function resize() {
     sizeRenderer(renderer,$('quality').value);
     camera.aspect=innerWidth/innerHeight;
@@ -186,8 +214,9 @@ function run() {
     }
     if(race.state==='FINISHED' && race.auto) home();
     else if(race.state==='FINISHED'&&!view) {
-      const pay=reward(player,race,active.id);
+      const pay=options.shot?null:reward(player,race,event?`event${event.id}`:active.id);
       $('payout').textContent=pay?`+${pay.coins} coins · +${pay.xp} XP | Finish ${pay.finish} · Style ${race.style} · First clear ${pay.first} · Level bonus ${pay.bonus}`:'';
+      if(pay && event) $('payout').textContent+=` · Event ${event.id+1}: ${grade(player,event,car)}/3 ★`;
       if(pay) wallet(true);
       results(race);panel('results');
     }

@@ -24,6 +24,25 @@ test('perfect launch fills nitro, boost consumes it, clean drift earns style',()
 });
 import {upgrade} from '../src/meta/economy.js';
 import {tune} from '../src/meta/cars.js';
+import {events,eligible,grade,total} from '../src/meta/career.js';
+test('career can be completed from a fresh save, repeat clears do not stack stars',()=>{
+  const p=profile({getItem:()=>null});
+  assert.ok(!eligible(p,events[1]));
+  for(const e of events) {
+    if(e.id && e.id%3===0) {
+      assert.ok(!eligible(p,e));
+      p.selected=Math.min(e.id,8);
+      assert.ok(purchase(p,p.selected));
+    }
+    assert.ok(eligible(p,e));
+    const r=createRace({position:1});
+    r.state='FINISHED';r.player.top=80;
+    reward(p,r,`event${e.id}`);
+    assert.equal(grade(p,e,r.player),3);
+    grade(p,e,{rank:20,top:0,usedReset:true});
+  }
+  assert.equal(total(profile({getItem:()=>JSON.stringify(p)})),36);
+});
 import {spawn,stepVehicle} from '../src/physics/vehicle.js';
 import * as track from '../src/track/circuit.js';
 test('paid upgrades reduce 0–200 time and stop at level ten',()=>{

@@ -27,6 +27,7 @@ export function resetCar(car) {
   car.drsOpen=car.drsAvailable=false;
   car.gear=1;car.manual=false;car.ghost=3;
   car.resetThisLap=true;
+  car.usedReset=true;
   car.zone=car.s>firstStart && car.s<firstEnd ? 1 : car.s>secondStart && car.s<secondEnd ? 2 : 0;
   car.detection.fill(-99);
 }
