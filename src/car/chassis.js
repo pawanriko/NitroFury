@@ -5,7 +5,7 @@ export const paints=['#ff2816','#14d3ce','#273eeb','#ffc01f','#f1f3ff','#6c45ed'
 const carbon=0x242632, graphite=0x454754, white=0xfff7e8;
 const up=new T.Vector3(0,1,0);
 const rubber=new T.MeshPhongMaterial({vertexColors:true,specular:0x252531,shininess:13});
-const gloss=new T.MeshPhongMaterial({vertexColors:true,specular:0x888493,shininess:54,side:T.DoubleSide});
+const gloss=new T.MeshPhongMaterial({vertexColors:true,specular:0x91929f,shininess:32,side:T.DoubleSide});
 
 function texture(w,h,draw) {
   const canvas=document.createElement('canvas');
@@ -23,6 +23,8 @@ const shade=new T.MeshBasicMaterial({map:texture(128,256,c=>{
 }),transparent:true,depthWrite:false});
 const shadowGeo=new T.PlaneGeometry(3.7,7.4).rotateX(-Math.PI/2);
 const wingGeo=new T.BoxGeometry(1.45,.215,.2);
+// Restrict the wordmark to the back face of the flap.
+for(let i=0;i<20;i++) wingGeo.attributes.uv.setXY(i,.01,.25);
 const parts=[];
 function paint(geo,color) {
   const rgb=new T.Color(color), data=new Float32Array(geo.attributes.position.count*3);
@@ -57,7 +59,8 @@ function shell(x,sections,color) {
   geo.computeVertexNormals();
   paint(geo,color);
 }
-function chassis(color) {
+function chassis(color,index) {
+  const stripe=index%3===0 ? graphite : index%3===1 ? carbon : white;
   box(0,.105,-.35,1.75,.068,3.13,carbon);
   shell(0,[[-2,.3,.12,.14],[-1.35,.45,.31,.33],[-.53,.5,.39,.42],
     [.5,.49,.37,.29],[1.44,.52,.22,.17],[2.47,.31,.105,.08],[2.5,.3,0,0]],color);
@@ -67,7 +70,7 @@ function chassis(color) {
   paint(new T.SphereGeometry(.177,18,12).translate(0,.92,-.075),0xffbd13);
   paint(new T.SphereGeometry(.18,18,5,0,Math.PI*2,1.12,.69).translate(0,.92,-.061),0x152342);
   paint(new T.TorusGeometry(.34,.026,6,22,Math.PI).rotateX(Math.PI/2).scale(1,1,1.45).translate(0,1.13,.015),carbon);
-  rod([0,1.13,.51],[0,.72,.63],.023);
+  rod([0,1.13,.51],[0,.72,.63],.014);
   rod([0,.64,-1.96],[0,1,-1.96],.037);
   box(0,.78,-2.08,1.52,.064,.37,carbon,.18);
   box(0,.49,-2,1.37,.04,.28,graphite,.23);
@@ -76,7 +79,7 @@ function chassis(color) {
   for(let i=0;i<3;i++) box(0,.12+i*.065,2.49-i*.135,1.98,.038,.19,i===1?color:carbon,.25);
   for(const side of [-1,1]) {
     const x=side*.525;
-    shell(x,[[-1.55,.25,.045,.06],[-.98,.32,.2,.16],[-.32,.415,.322,.25],
+    shell(x,[[-1.55,.25,.045,.06],[-.98,.32,.2,.16],[-.77,.4,.265,.23],[-.32,.415,.322,.25],
       [.34,.48,.315,.23],[.49,.49,.24,.155],[.505,.49,0,0]],color);
     box(x,.498,.49,.4,.197,.055,carbon);
     rod([side*.34,1.13,.015],[side*.295,.75,-.44],.032);
@@ -84,9 +87,14 @@ function chassis(color) {
     box(side*.71,.804,.32,.198,.086,.11,color);
     box(side*.71,.804,.26,.172,.063,.012,0x798597);
     box(side*.755,.796,-2.06,.049,.59,.47,color);
+    for(let i=0;i<3;i++) box(side*.782,.68+i*.057,-2.09,.009,.023,.34,carbon,-.1);
     box(side*.98,.23,2.36,.046,.28,.54,color);
     box(side*.86,.167,-.39,.041,.095,2.41,graphite);
-    rod([side*.83,.53,.24],[side*.7,.43,-.98],.027,white);
+    rod([side*.82,.385,.24],[side*.689,.29,-1.17],.056,stripe);
+    rod([side*.811,.367,.24],[side*.689,.268,-1.17],.018,white);
+    rod([side*.25,.66,1.1],[side*.104,.366,2.4],.022,stripe);
+    rod([side*.33,.682,.77],[side*.205,.656,1.54],.013,white);
+    for(let i=0;i<7;i++) box(side*.567,.65-i*.012,-.19-i*.077,.24,.016,.033,carbon,-.15);
     for(let i=0;i<4;i++) box(side*(.19+i*.15),.156,-1.99,.026,.19,.52,carbon);
     for(const z of [1.65,-1.71]) {
       for(const h of [.22,.48]) for(const dz of [-.49,.49])
@@ -94,7 +102,16 @@ function chassis(color) {
       rod([side*.14,.66,z],[side*.86,.22,z],.022,graphite);
     }
   }
-  return merge();
+  const geo=merge();
+  // Decals share the body draw using a small atlas projected onto the sidepods.
+  const {position,uv}=geo.attributes;
+  for(let i=0;i<position.count;i++) {
+    const x=position.getX(i),y=position.getY(i),z=position.getZ(i);
+    if(Math.abs(x)>.46 && y>.18 && z> -1.5 && z<.5) {
+      uv.setXY(i,.5-Math.sign(x)*(z+.24)*.59,.5+(y-.503)*2.42);
+    } else uv.setXY(i,.02,.02);
+  }
+  return geo;
 }
 
 const tyres=new Map(), bodies=new Map();
@@ -122,9 +139,18 @@ function wheel(compound,rear) {
 
 export function createCar(index=0) {
   const color=paints[index%10];
-  if(!bodies.has(color)) bodies.set(color,chassis(color));
+  if(!bodies.has(color)) {
+    const material=gloss.clone();
+    material.map=texture(512,256,c=>{
+      c.fillStyle='white';c.fillRect(0,0,512,256);
+      c.fillStyle='#171725';c.textAlign='center';c.font='italic 1000 83px Arial';
+      c.fillText(['VOLT','ORBIT','ION','ZENIT','NORTH','VEGA','NOVA','KINETIC','PULSE','AIR'][index%10],256,157,288);
+    });
+    bodies.set(color,{geo:chassis(color,index),material});
+  }
   const model=new T.Group();
-  model.add(new T.Mesh(bodies.get(color),gloss));
+  const {geo,material}=bodies.get(color);
+  model.add(new T.Mesh(geo,material));
   const wheels=[];
   for(const z of [1.65,-1.71]) for(const side of [-1,1]) {
     const mesh=new T.Mesh(wheel('M',z<0),rubber);
@@ -143,6 +169,7 @@ export function createCar(index=0) {
   const shadow=new T.Mesh(shadowGeo,shade);
   shadow.position.set(-.075,.032,-.1);
   model.add(flap,shadow);
+  for(const part of model.children) part.castShadow=part!==shadow;
   let compound='M';
   model.sync=(car,slope)=>{
     model.position.copy(car.pos);

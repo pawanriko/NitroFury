@@ -3,10 +3,12 @@ import {createRenderer,captureParams} from './core/engine.js';
 import {bindInput} from './core/input.js';
 import * as track from './track/circuit.js';
 import {addRoad,addSky} from './track/environment.js';
+import {addScenery} from './track/scenery.js';
 import {createCar,paints} from './car/chassis.js';
 import {createRace,stepRace,resetCar} from './game/race.js';
 import {updateCamera} from './camera/cameras.js';
 import {updateHud,debug,results} from './hud/hud.js';
+import {createSparks} from './fx/particles.js';
 
 const $=id=>document.getElementById(id);
 const options=captureParams();
@@ -19,6 +21,8 @@ function run() {
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(62,1,.07,1200);
   const sky=addSky(scene,options.seed);
   addRoad(scene);
+  addScenery(scene,options.quality);
+  const sparks=createSparks(scene);
   const models=Array.from({length:20},(_,i)=>{
     const m=createCar(i);
     scene.add(m);
@@ -113,6 +117,7 @@ function run() {
     snap=false;
     sky.position.copy(camera.position);
     sky.position.y+=191;
+    sparks(car,view?0:elapsed);
     renderer.render(scene,camera);
     if(!view) updateHud(race,elapsed);
     debug(elapsed,simMs,renderer.info.render);

@@ -4,9 +4,9 @@ const eye=new Vector3(), target=new Vector3();
 export function updateCamera(camera,car,mode,dt) {
   if(mode==='menu') {
     const portrait=camera.aspect<1;
-    const dist=Math.max(1,1.87/camera.aspect);
-    const x=Math.sin(car.yaw+1.015),z=Math.cos(car.yaw+1.015);
-    eye.set(x*6.7*dist,1.48,z*6.7*dist).add(car.pos);
+    const dist=Math.max(1,2.05/camera.aspect);
+    const x=Math.sin(car.yaw+.82),z=Math.cos(car.yaw+.82);
+    eye.set(x*6.7*dist,1.68,z*6.7*dist).add(car.pos);
     target.copy(car.pos);target.y+=.56;
     camera.position.copy(eye);
     camera.lookAt(target);
