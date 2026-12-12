@@ -51,7 +51,7 @@ export function addSky(scene,seed) {
   const sky=new T.Mesh(new T.CylinderGeometry(600,600,942,128,1,true),
     new T.MeshBasicMaterial({map,side:T.BackSide,fog:false,toneMapped:false,depthWrite:false}));
   sky.rotation.y=Math.PI;
-  sky.renderOrder=-1;
+  sky.renderOrder=10; // Early depth rejection behind the track and opaque scenery.
   scene.add(sky);
   scene.fog=new T.FogExp2(0xffbf92,.00445);
   scene.add(new T.HemisphereLight(0xe4eeff,0xc78067,1.88));
@@ -102,7 +102,21 @@ export function addRoad(scene) {
     indices.push(i,i+2,i+1,i+1,i+2,i+3);
   }
   const n=track.sampleCount*2, step=track.trackLength/n;
+  const roadMaterial=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true,map});
+  function flush() {
+    const geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+    geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+    geo.setIndex(indices.slice());
+    geo.computeVertexNormals();
+    const road=new T.Mesh(geo,roadMaterial);
+    road.receiveShadow=true;
+    scene.add(road);
+    positions.length=colors.length=indices.length=uv.length=0;
+  }
   for(let i=0;i<n;i++) {
+    if(i && i%96===0) flush();
     const s=i*step,t=s+step;
     strip(s,t,-7.25,7.25,0,0x67636a);
     for(const side of [-1,1]) {
@@ -128,27 +142,23 @@ export function addRoad(scene) {
     strip(s+2.8,s+3,d-1.4,d+1.4,.017,0xf8ece0);
     for(const side of [-1,1]) strip(s-1,s+3,d+side*1.25,d+side*1.4,.017,0xf8ece0);
   }
-  const geo=new T.BufferGeometry();
-  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
-  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-  geo.setIndex(indices);
-  const road=new T.Mesh(geo,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true,map}));
-  geo.computeVertexNormals();
-  road.receiveShadow=true;
-  scene.add(road);
+  flush();
   const ground=new T.Mesh(new T.PlaneGeometry(4000,4000),new T.MeshBasicMaterial({color:0xbc805c,toneMapped:false}));
   ground.rotation.x=-Math.PI/2; ground.position.y=-.04;
   scene.add(ground);
-  const posts=new T.InstancedMesh(new T.BoxGeometry(.4,1.15,5.3),new T.MeshLambertMaterial(),Math.ceil(n/2)*2);
+  const postGeo=new T.BoxGeometry(.4,1.15,5.3),postMaterial=new T.MeshLambertMaterial();
   const matrix=new T.Matrix4();
-  let index=0;
+  let posts;
   for(let i=0;i<n;i+=2) {
+    if(i%96===0) {
+      posts=new T.InstancedMesh(postGeo,postMaterial,Math.min(n-i,96));
+      scene.add(posts);
+    }
+    let index=i%96;
     for(const side of [-1,1]) {
       track.getCentre(i*step,centre).addScaledVector(track.getNormalLeft(i*step,left),side*13.3);
       posts.setMatrixAt(index,matrix.makeRotationY(track.headingAt(i*step)).setPosition(centre.x,centre.y+.48,centre.z));
       posts.setColorAt(index++,color.set(i%16<8 ? 0xe8dad0 : 0x3c3742));
     }
   }
-  scene.add(posts);
 }

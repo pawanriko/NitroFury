@@ -15,7 +15,7 @@ function text(id,value) {
   const el=$(id);
   if(el.textContent!==String(value)) el.textContent=value;
 }
-let frames=0,elapsed=0,cpu=0,refresh=0;
+let frames=0,elapsed=0,cpu=0,refresh=0,mapTimer=0;
 export function debug(dt,sim,stats) {
   frames++;elapsed+=dt;cpu+=sim;
   if(elapsed<.5) return;
@@ -24,7 +24,8 @@ export function debug(dt,sim,stats) {
 }
 export function updateHud(r,dt) {
   const p=r.player;
-  map(r.cars,p);
+  mapTimer-=dt;
+  if(mapTimer<=0) {map(r.cars,p);mapTimer=1/20;}
   const lights=r.state==='LIGHTS';
   $('lights').hidden=!lights;
   if(lights) for(let i=0;i<5;i++) $('lights').children[i].classList.toggle('on',r.countdown>=i+1);
@@ -35,7 +36,7 @@ export function updateHud(r,dt) {
   rpm.style.transform=`scaleX(${p.rpm/13500})`;
   rpm.style.background=p.rpm>12400?'#b686ff':'';
   refresh-=dt;
-  if(refresh>0 && r.time>dt && !lights) return;
+  if(refresh>0 && (lights || r.time>dt)) return;
   refresh=.2;
   text('lap',`P${p.rank} / ${r.cars.length}　 LAP ${p.lap}/${r.laps}`);
   text('best',`BEST   ${clock(p.best)}`);

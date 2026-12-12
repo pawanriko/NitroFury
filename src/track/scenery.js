@@ -63,7 +63,7 @@ export function addScenery(scene,quality) {
     dummy.rotation.set(tilt,track.headingAt(s)+yaw,0,'YXZ');
     dummy.scale.set(w,h,l);
     dummy.updateMatrix();
-    const sector=Math.floor((s+track.trackLength)%track.trackLength/600);
+    const sector=Math.floor((s+track.trackLength)%track.trackLength/275);
     const key=`${shape.id}:${mat.id}:${sector}`;
     if(!batches.has(key)) batches.set(key,{shape,mat,items:[]});
     batches.get(key).items.push([dummy.matrix.clone(),color]);

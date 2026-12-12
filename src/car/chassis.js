@@ -115,6 +115,21 @@ function chassis(color,index) {
 }
 
 const tyres=new Map(), bodies=new Map();
+function distanceBody(color) {
+  box(0,.16,0,1.74,.12,3.8,carbon);
+  box(0,.405,-.15,1.49,.42,1.95,color);
+  box(0,.49,.99,.42,.28,2.75,color);
+  box(0,.72,-.86,.36,.54,1.23,color);
+  box(0,.89,0,.32,.33,.35,0xf6af13);
+  box(0,.21,2.42,1.99,.14,.41,carbon);
+  box(0,.61,-2.03,.13,.68,.16,graphite);
+  box(0,.91,-2.08,1.55,.32,.26,carbon);
+  for(const side of [-1,1]) {
+    box(.765*side,.87,-2.08,.04,.48,.42,color);
+    for(const z of [-1.71,1.65]) paint(new T.CylinderGeometry(.36,.36,.4,10).rotateZ(Math.PI/2).translate(side*.86,.36,z),carbon);
+  }
+  return merge();
+}
 const distantTyres=[.34,.428].map(width=>new T.CylinderGeometry(.36,.36,width,12).rotateZ(Math.PI/2));
 const distantRubber=new T.MeshLambertMaterial({color:0x272632});
 function wheel(compound,rear) {
@@ -148,11 +163,12 @@ export function createCar(index=0) {
       c.fillStyle='#171725';c.textAlign='center';c.font='italic 1000 83px Arial';
       c.fillText(['VOLT','ORBIT','ION','ZENIT','NORTH','VEGA','NOVA','KINETIC','PULSE','AIR'][index%10],256,157,288);
     });
-    bodies.set(color,{geo:chassis(color,index),material});
+    bodies.set(color,{geo:chassis(color,index),material,far:distanceBody(color)});
   }
   const model=new T.Group();
-  const {geo,material}=bodies.get(color);
-  model.add(new T.Mesh(geo,material));
+  const {geo,material,far}=bodies.get(color);
+  const body=new T.Mesh(geo,material);
+  model.add(body);
   const wheels=[];
   for(const z of [1.65,-1.71]) for(const side of [-1,1]) {
     const mesh=new T.Mesh(wheel('M',z<0),rubber);
@@ -173,9 +189,17 @@ export function createCar(index=0) {
   model.add(flap,shadow);
   for(const part of model.children) part.castShadow=part!==shadow;
   let compound='M',simplified=false;
-  model.sync=(car,slope,distant)=>{
+  model.sync=(car,slope,distance)=>{
+    const distant=distance>26*26, farAway=distance>63*63;
     model.position.copy(car.pos);
     model.rotation.set(-slope,car.yaw,0,'YXZ');
+    if(farAway===flap.visible) {
+      body.geometry=farAway?far:geo;
+      body.material=farAway?gloss:material;
+      flap.visible=!farAway;
+      for(const w of wheels) w.visible=!farAway;
+    }
+    if(farAway) return;
     flap.rotation.x=car.drsOpen ? -1.38 : -.15;
     for(let i=0;i<4;i++) {
       if(compound!==car.compound || simplified!==distant) {

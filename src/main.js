@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {createRenderer,captureParams,configureGraphics} from './core/engine.js';
+import {createRenderer,captureParams,configureGraphics,sizeRenderer} from './core/engine.js';
 import {preferences,save} from './core/settings.js';
 import {createGuide} from './track/guide.js';
 import {bindInput} from './core/input.js';
@@ -40,6 +40,13 @@ function run() {
   const sky=addSky(scene,options.seed);
   addRoad(scene);
   addScenery(scene,options.quality);
+  const chunks=scene.children.filter(obj=>obj.isInstancedMesh || obj.receiveShadow);
+  for(const obj of chunks) {
+    if(obj.isInstancedMesh) obj.computeBoundingSphere();
+    else obj.geometry.computeBoundingSphere();
+    const bounds=obj.isInstancedMesh?obj.boundingSphere:obj.geometry.boundingSphere;
+    obj.userData.bounds=bounds;
+  }
   const sparks=createSparks(scene);
   const guide=createGuide(scene);
   const models=Array.from({length:20},(_,i)=>{
@@ -115,7 +122,7 @@ function run() {
     panel(null);
   } else home();
   function resize() {
-    renderer.setSize(innerWidth,innerHeight,false);
+    sizeRenderer(renderer,$('quality').value);
     camera.aspect=innerWidth/innerHeight;
     camera.updateProjectionMatrix();
   }
@@ -149,11 +156,15 @@ function run() {
       model.visible=!!c && (!c.finished || c===car) && c.pos.distanceToSquared(car.pos)<360*360;
       if(model.visible) {
         const distance=c.pos.distanceToSquared(car.pos);
-        model.sync(c,(track.getCentreY(c.s+2)-track.getCentreY(c.s-2))/4,distance>26*26);
+        model.sync(c,(track.getCentreY(c.s+2)-track.getCentreY(c.s-2))/4,distance);
         if(sun.castShadow) for(const part of model.children) part.castShadow=!part.material.transparent && c.pos.distanceToSquared(car.pos)<10000;
       }
     }
     updateCamera(camera,car,race.auto?'menu':input.lookBack?'rear':mode,snap?0:elapsed);
+    for(const obj of chunks) {
+      const {center,radius}=obj.userData.bounds;
+      obj.visible=camera.position.distanceToSquared(center)<(radius+410)**2;
+    }
     snap=false;
     sky.position.copy(camera.position);
     sky.position.y+=191;

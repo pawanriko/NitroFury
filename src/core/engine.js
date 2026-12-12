@@ -2,7 +2,7 @@ import * as T from 'three';
 
 export function createRenderer(quality) {
   const canvas = document.createElement('canvas');
-  const context = canvas.getContext('webgl2', {antialias:quality !== 'low', alpha:false});
+  const context = canvas.getContext('webgl2', {antialias:quality==='high', alpha:false});
   if (!context) throw new Error('WebGL2 unavailable');
   const renderer = new T.WebGLRenderer({canvas,context});
   renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -12,8 +12,8 @@ export function createRenderer(quality) {
 }
 
 export function configureGraphics(renderer,scene,quality) {
-  const high=quality==='high', enabled=quality!=='low';
-  renderer.setPixelRatio(high ? Math.min(devicePixelRatio,2) : enabled ? 1.5 : 1);
+  const high=quality==='high', enabled=high || quality==='med';
+  renderer.setPixelRatio(high ? Math.min(devicePixelRatio,1.5) : 1);
   renderer.shadowMap.enabled=enabled;
   renderer.shadowMap.type=T.PCFShadowMap;
   const sun=scene.children.find(o=>o.isDirectionalLight);
@@ -34,11 +34,18 @@ export function configureGraphics(renderer,scene,quality) {
   return sun;
 }
 
+// Keep the HUD at native resolution, even on the integrated-GPU presets.
+export function sizeRenderer(renderer,quality) {
+  const cap=quality==='fast'?720:quality==='low'?900:Infinity;
+  const scale=Math.min(1,cap/innerHeight,cap*16/9/innerWidth);
+  renderer.setSize(Math.round(innerWidth*scale),Math.round(innerHeight*scale),false);
+}
+
 export function captureParams() {
   const p = new URLSearchParams(location.search);
   return {
     shot:p.get('shot') || 'chase', at:Number(p.get('at')) || 0,
     paused:p.get('paused') === '1', seed:p.has('seed') ? Number(p.get('seed')) >>> 0 : 7,
-    quality:['low','med','high'].includes(p.get('quality')) ? p.get('quality') : null,
+    quality:['fast','low','med','high'].includes(p.get('quality')) ? p.get('quality') : null,
   };
 }
