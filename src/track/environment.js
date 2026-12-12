@@ -78,6 +78,14 @@ export function addRoad(scene) {
     const s=i*step,t=s+step;
     strip(s,t,-7.25,7.25,0,i%4<2 ? 0x47404a : 0x48414b);
     for(const side of [-1,1]) {
+      const line=track.deltaS(s,0);
+      if(side>0 && line>=-220 && line<130) {
+        strip(s,t,7.25,13,0,0x655d62);
+        strip(s,t,7.27,7.5,.012,0xfff4d9);
+        strip(s,t,12,12.2,.012,0xffffda);
+        if(i%3===0) strip(s,t,9.9,10.1,.014,0xffcb26);
+        continue;
+      }
       strip(s,t,side*7.5,side*7.25,0,0xffedce);
       strip(s,t,side*7.5,side*8.45,0,i%2 ? 0xff562a : 0xffe7c6);
       strip(s,t,side*8.45,side*12,0,0xb05f42);

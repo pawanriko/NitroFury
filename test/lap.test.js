@@ -19,6 +19,7 @@ test('complete one lap using only throttle and digital steering',()=>{
 });
 
 import {advance,initTiming} from '../src/game/timing.js';
+import {createRace,stepRace} from '../src/game/race.js';
 test('only forward sector sequences count, with interpolated finish times',()=>{
   const car={s:0};
   initTiming(car);
@@ -30,4 +31,23 @@ test('only forward sector sequences count, with interpolated finish times',()=>{
   }
   assert.ok(Math.abs(car.finished-300.75)<1e-6);
   assert.ok(Math.abs(car.best-100.25)<1e-6);
+});
+
+test('twenty cars race five laps, use DRS and service once',()=>{
+  const race=createRace({auto:true});
+  let opened=false, passed=false;
+  for(let i=0;i<120*750 && !race.player.finished;i++) {
+    const rank=race.player.rank;
+    stepRace(race,{},1/120);
+    if(race.player.drsOpen) {
+      opened=true;
+      if(race.player.rank<rank) passed=true;
+    }
+  }
+  assert.equal(race.state,'FINISHED');
+  assert.ok(opened && passed);
+  for(const c of race.cars) {
+    assert.equal(c.stops,1);
+    assert.ok(Number.isFinite(c.best));
+  }
 });

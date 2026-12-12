@@ -2,14 +2,30 @@ import {Vector3} from 'three';
 
 const eye=new Vector3(), target=new Vector3();
 export function updateCamera(camera,car,mode,dt) {
+  if(mode==='menu') {
+    const portrait=camera.aspect<1;
+    const dist=Math.max(1,1.87/camera.aspect);
+    const x=Math.sin(car.yaw+1.015),z=Math.cos(car.yaw+1.015);
+    eye.set(x*6.7*dist,1.48,z*6.7*dist).add(car.pos);
+    target.copy(car.pos);target.y+=.56;
+    camera.position.copy(eye);
+    camera.lookAt(target);
+    camera.fov=44;
+    camera.setViewOffset(camera.aspect,1,portrait?0:-camera.aspect*.175,portrait?-.14:-.045,camera.aspect,1);
+    return;
+  }
+  if(camera.view?.enabled) camera.clearViewOffset();
   const fraction=Math.min(1,Math.abs(car.speed)/70);
   const x=Math.sin(car.yaw), z=Math.cos(car.yaw);
   const cockpit=mode==='cockpit', wide=mode==='wide'||mode==='grid';
-  const back=cockpit ? -.21 : wide ? 14 : 6.25+fraction*.75;
+  const rear=mode==='rear';
+  const back=rear ? 2.5 : cockpit ? -.12 : wide ? 14 : 6.25+fraction*.75;
   const side=wide ? 13 : 0;
   eye.set(side*z-back*x,cockpit ? .973 : wide ? 9 : 2.23,-side*x-back*z).add(car.pos);
   camera.position.lerp(eye,dt && !cockpit ? 1-Math.exp(-dt*14) : 1);
-  target.set(11*x,cockpit ? .36 : wide ? -4 : -.35,11*z).add(car.pos);
+  target.set(11*x,cockpit ? .36 : wide ? -4 : -.35,11*z);
+  if(rear) target.set(-18*x,.5,-18*z);
+  target.add(car.pos);
   camera.lookAt(target);
   const fov=(wide ? 52 : 62)+fraction*8;
   if(camera.fov!==fov) {

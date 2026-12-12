@@ -33,13 +33,44 @@ export function createRace({count=20,position=10,seed=7,laps=5,pace=.9,auto=fals
     Object.assign(car,{id,code:codes[id],startD:count===1 ? 0 : slot%2 ? -3 : 3,
       skill:rng.range(.96,1.035),delay:rng.range(.11,.56),bias:rng.range(-.6,.6),
       compound:id ? ['S','M','H'][id%3] : compound,next:id ? (id%3===1?'S':'M') : next,
-      passUntil:-Infinity,input:{},stuck:0,top:0,stops:0,zone:0});
+      passUntil:-Infinity,input:{},stuck:0,top:0,stops:0,zone:0,detection:[-99,-99,-99]});
     place(car,progress,car.startD);
     car.aim=car.d;
+    car.rank=slot+1;
+    car.gap=0;
+    car.pitLap=Math.max(1,Math.floor(laps/2)+id%2);
     cars.push(car);
   }
   return {cars,player:cars[0],order:[...cars].sort(rank),time:0,laps,pace,auto,
     state:auto || count===1 ? 'RACING' : 'LIGHTS',countdown:0,go:5+rng.range(.2,1.5),passes:0};
+}
+
+function pitStep(car,dt) {
+  const s=track.deltaS(car.s,0);
+  const remaining=-55-s;
+  const speed=remaining>0 ? Math.min(60/3.6,Math.sqrt(24*remaining)) : 60/3.6;
+  car.speed=speed;
+  if(!car.serviced && remaining<.08) {
+    car.speed=0;
+    car.stopTime+=dt;
+    if(car.stopTime>=2.5) {
+      car.wear=0;
+      car.compound=car.next;
+      car.serviced=true;
+      car.stops++;
+    }
+  }
+  const next=s+car.speed*dt;
+  const offset=next< -148 ? car.entryD+(10-car.entryD)*(next+220)/72 :
+    next>60 ? 10-(next-60)*.1 : 10;
+  place(car,next,offset);
+  car.yaw=track.headingAt(next)+(next< -148 ? Math.atan((10-car.entryD)/72) : next>60?-.1:0);
+  car.gear=1;car.rpm=3500+car.speed*280;
+  car.wheelAngle+=car.speed*dt/.36;
+  if(next>=130) {
+    car.pitting=false;car.ghost=2;car.aim=car.d;
+    car.yaw=track.headingAt(next);
+  }
 }
 
 function contact(a,b) {
@@ -77,12 +108,27 @@ export function stepRace(race,controls,dt) {
   race.time+=dt;
   for(const car of cars) {
     car.prev=car.s;
-    if(car!==player || race.auto) drive(car,cars,race.time,race.pace);
+    if(car!==player || race.auto) {
+      if(!car.pitting) drive(car,cars,race.time,race.pace);
+      if(!car.stops && !car.pitting && car.lap===car.pitLap && car.sector===2) car.request=true;
+    }
   }
   for(const car of cars) {
     const ai=car!==player || race.auto;
     const input=ai ? car.input : controls;
-    stepVehicle(car,input,track,dt);
+    if(car.pitting) pitStep(car,dt);
+    else {
+      stepVehicle(car,input,track,dt);
+      const off=car.surface==='offtrack';
+      if(off && !car.off) {car.strikes++;car.warning=race.time;}
+      car.off=off;
+      const rate=car.compound==='S'?.27:car.compound==='M'?.17:.105;
+      car.wear=Math.min(1,car.wear+rate*Math.abs(car.speed)*dt/L*(1+.25*car.slip));
+      if(car.request && car.prev<L-220 && car.s>=L-220 && car.s<L-215) {
+        car.pitting=true;car.request=car.serviced=car.boost=car.drsOpen=false;
+        car.entryD=car.d;car.stopTime=0;
+      }
+    }
     car.top=Math.max(car.top,car.speed);
     if(ai) {
       car.stuck=car.speed<2 && input.throttle>.5 && !car.pitting ? car.stuck+dt : 0;
@@ -92,14 +138,19 @@ export function stepRace(race,controls,dt) {
   for(let i=0;i<cars.length;i++) for(let j=i+1;j<cars.length;j++) contact(cars[i],cars[j]);
   for(const car of cars) {
     advance(car,car.prev,race.time,dt,race.laps);
+    if(car.splitAt===car.sectorStart && car.splitAt>race.time-dt && car.split>0) {
+      const i=(car.sector+2)%3;
+      car.purple=cars.every(other=>car.split<=other.sectorBests[i]);
+    }
     const zone=car.s>10 && car.s<350 ? 1 : car.s>1770 && car.s<2380 ? 2 : 0;
     if(zone!==car.zone) {
       car.drsAvailable=false;
       car.zone=zone;
-      if(zone) {
+      if(zone && !car.pitting) {
+        car.detection[zone]=race.time;
         for(const rival of cars) {
-          const gap=track.deltaS(rival.s,car.s);
-          if(gap>0 && gap<=Math.max(1,rival.speed) && !rival.pitting) car.drsAvailable=true;
+          const gap=race.time-rival.detection[zone];
+          if(gap<=1 && track.deltaS(rival.s,car.s)>0 && !rival.pitting) car.drsAvailable=true;
         }
       } else car.drsOpen=false;
     }
