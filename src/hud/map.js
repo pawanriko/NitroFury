@@ -1,0 +1,25 @@
+import {Vector3} from 'three';
+import * as track from '../track/circuit.js';
+
+export function makeMap(canvas) {
+  const c=canvas.getContext('2d'), line=new Path2D(), p=new Vector3();
+  canvas.width=250;canvas.height=336;
+  const x=v=>236-v.x*.231, y=v=>144-v.z*.231;
+  for(let i=0;i<track.sampleCount;i++) {
+    track.getCentre(i*track.trackLength/track.sampleCount,p);
+    line.lineTo(x(p),y(p));
+  }
+  line.closePath();
+  return function draw(cars,player) {
+    c.clearRect(0,0,250,336);
+    c.lineWidth=13;c.strokeStyle='#191d27af';c.stroke(line);
+    c.lineWidth=5;c.strokeStyle='#ffffffca';c.stroke(line);
+    function marker(car,r,fill) {
+      c.beginPath();c.arc(x(car.pos),y(car.pos),r,0,2*Math.PI);
+      c.fillStyle=fill;c.fill();c.strokeStyle='#151622';c.lineWidth=2;c.stroke();
+    }
+    for(const car of cars) if(car!==player) marker(car,6,car.color);
+    marker(player,11,'#ff4725');
+    c.strokeStyle='white';c.lineWidth=4;c.stroke();
+  };
+}

@@ -6,7 +6,7 @@ import {spawn,stepVehicle} from '../src/physics/vehicle.js';
 test('complete one lap using only throttle and digital steering',()=>{
   const car=spawn(track,0), target=car.pos.clone();
   let last=0;
-  for(let tick=0;tick<120*75;tick++) {
+  for(let tick=0;tick<120*240;tick++) {
     track.getCentre(car.s+15,target).sub(car.pos);
     const error=Math.sin(Math.atan2(target.x,target.z)-car.yaw);
     const steer=Math.abs(error)>.035 ? -Math.sign(error) : 0;
@@ -15,5 +15,19 @@ test('complete one lap using only throttle and digital steering',()=>{
     if(last>track.trackLength-1 && car.s<1) return;
     last=car.s;
   }
-  assert.fail('No forward lap crossing within 75 seconds');
+  assert.fail('No forward lap crossing within four minutes');
+});
+
+import {advance,initTiming} from '../src/game/timing.js';
+test('only forward sector sequences count, with interpolated finish times',()=>{
+  const car={s:0};
+  initTiming(car);
+  const travel=track.trackLength/100.25;
+  for(let i=1;i<=301;i++) {
+    const last=car.s;
+    car.s=i*travel%track.trackLength;
+    advance(car,last,i,1,3);
+  }
+  assert.ok(Math.abs(car.finished-300.75)<1e-6);
+  assert.ok(Math.abs(car.best-100.25)<1e-6);
 });

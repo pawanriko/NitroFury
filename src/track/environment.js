@@ -67,7 +67,7 @@ export function addRoad(scene) {
       track.getCentre(distance,centre);
       track.getNormalLeft(distance,left);
       for(const d of [a,b]) {
-        positions.push(centre.x+left.x*d,y,centre.z+left.z*d);
+        positions.push(centre.x+left.x*d,y+centre.y,centre.z+left.z*d);
         colors.push(color.r,color.g,color.b);
       }
     }
@@ -86,22 +86,28 @@ export function addRoad(scene) {
     }
   }
   for(let i=0;i<30;i++)
-    for(let j=0;j<2;j++) strip(9+j*.5,9.5+j*.5,i*.5-7.5,i*.5-7,.018,(i+j)%2 ? 0xfff6e5 : 0x221f29);
+    for(let j=0;j<2;j++) strip(j*.5,.5+j*.5,i*.5-7.5,i*.5-7,.018,(i+j)%2 ? 0xfff6e5 : 0x221f29);
+  for(let i=0;i<20;i++) {
+    const d=i%2 ? -3 : 3, s=-5-i*8;
+    strip(s+2.8,s+3,d-1.4,d+1.4,.017,0xf8ece0);
+    for(const side of [-1,1]) strip(s-1,s+3,d+side*1.25,d+side*1.4,.017,0xf8ece0);
+  }
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   geo.setIndex(indices);
   scene.add(new T.Mesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,toneMapped:false})));
-  const ground=new T.Mesh(new T.PlaneGeometry(2000,2000),new T.MeshBasicMaterial({color:0xc0714a,toneMapped:false}));
+  const ground=new T.Mesh(new T.PlaneGeometry(4000,4000),new T.MeshBasicMaterial({color:0xc0714a,toneMapped:false}));
   ground.rotation.x=-Math.PI/2; ground.position.y=-.04;
   scene.add(ground);
-  const posts=new T.InstancedMesh(new T.BoxGeometry(.22,1.35,.22),new T.MeshLambertMaterial(),Math.ceil(n/6)*2);
+  const posts=new T.InstancedMesh(new T.BoxGeometry(.4,1.15,5.3),new T.MeshLambertMaterial(),Math.ceil(n/2)*2);
+  const matrix=new T.Matrix4();
   let index=0;
-  for(let i=0;i<n;i+=6) {
+  for(let i=0;i<n;i+=2) {
     for(const side of [-1,1]) {
-      track.getCentre(i*step,centre).addScaledVector(track.getNormalLeft(i*step,left),side*11.8);
-      posts.setMatrixAt(index,new T.Matrix4().makeTranslation(centre.x,.675,centre.z));
-      posts.setColorAt(index++,color.set(i%12 ? 0xfff2ce : 0x312836));
+      track.getCentre(i*step,centre).addScaledVector(track.getNormalLeft(i*step,left),side*13.3);
+      posts.setMatrixAt(index,matrix.makeRotationY(track.headingAt(i*step)).setPosition(centre.x,centre.y+.48,centre.z));
+      posts.setColorAt(index++,color.set(i%16<8 ? 0xe8dad0 : 0x3c3742));
     }
   }
   scene.add(posts);

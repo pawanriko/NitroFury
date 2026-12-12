@@ -7,6 +7,8 @@ import {createCar} from './car/chassis.js';
 import {spawn,stepVehicle} from './physics/vehicle.js';
 import {updateCamera} from './camera/cameras.js';
 import {updateHud} from './hud/hud.js';
+import {makeMap} from './hud/map.js';
+import {initTiming,advance,clock} from './game/timing.js';
 
 const options=captureParams();
 let renderer;
@@ -24,13 +26,16 @@ function run() {
   const model=createCar();
   scene.add(model);
   let car=spawn(track,options.at), mode=options.shot;
+  const map=makeMap(document.querySelector('#map'));
+  initTiming(car,car.s);
+  let time=0;
   let last=0, accumulator=0, snap=true;
   const dt=1/120;
   const input=bindInput(()=>{
     mode=mode==='cockpit' ? 'chase' : 'cockpit';
     snap=true;
   },()=>{
-    car=spawn(track,car.s);
+    Object.assign(car,spawn(track,car.s));
     snap=true;
   });
   function resize() {
@@ -48,7 +53,9 @@ function run() {
     const start=performance.now();
     if(!options.paused) accumulator+=Math.min(.1,elapsed);
     while(accumulator>=dt) {
+      const prev=car.s;
       stepVehicle(car,input,track,dt);
+      advance(car,prev,time+=dt,dt,99);
       accumulator-=dt;
     }
     const simMs=performance.now()-start;
@@ -60,6 +67,8 @@ function run() {
     sky.position.copy(camera.position);
     sky.position.y+=191;
     renderer.render(scene,camera);
+    map([],car);
+    document.querySelector('small').textContent=`LAP ${car.lap}   ${clock(time-car.lapStart)}`;
     updateHud(car.speed,elapsed,simMs,renderer.info.render);
     requestAnimationFrame(frame);
   }

@@ -1,13 +1,18 @@
 import {CatmullRomCurve3, Vector3} from 'three';
 
 const curve = new CatmullRomCurve3([
-  [0,0],[0,100],[0,195],[32,271],[112,303],[188,271],[220,195],
-  [220,90],[187,5],[220,-80],[220,-180],[188,-256],[112,-288],
-  [32,-256],[0,-180],[0,-90],
+  [0,0],[0,200],[0,425],[32,510],[130,555],[225,515],[275,378],
+  [375,280],[500,285],[620,410],[740,462],[862,440],[925,330],
+  [925,100],[925,-230],[920,-490],[866,-550],[790,-510],[762,-356],
+  [693,-280],[590,-298],[518,-440],[500,-663],[416,-755],[260,-750],
+  [178,-705],[176,-620],[238,-526],[224,-439],[110,-426],[28,-370],
+  [0,-288],[0,-150],
 ].map(([x,z]) => new Vector3(x,0,z)), true);
 curve.arcLengthDivisions = 3000;
 export const SAMPLE_STEP_M = 5;
 export const trackLength = curve.getLength();
+export const sectorBoundaries=[trackLength*.34,trackLength*.67,trackLength];
+export const deltaS=(a,b)=>((a-b+1.5*trackLength)%trackLength)-trackLength/2;
 export const sampleCount = Math.ceil(trackLength/SAMPLE_STEP_M);
 const step = trackLength/sampleCount;
 const wrap = i => (i%sampleCount+sampleCount)%sampleCount;
@@ -17,12 +22,22 @@ function sample(data,s,out) {
   const i = wrap(s/step), j = Math.floor(i);
   return out.copy(data[j]).lerp(data[j+1],i-j);
 }
-export const getCentre = (s,out) => sample(points,s,out);
+export function getCentre(s,out) {
+  sample(points,s,out);
+  out.y=getCentreY(s);
+  return out;
+}
 export const getTangent = (s,out) => sample(tangents,s,out).normalize();
-export const getCentreY = () => 0;
+export function getCentreY(s) {
+  const u=2*Math.PI*s/trackLength;
+  return 3*(1-Math.cos(u))*(1+.7*Math.sin(3*u));
+}
 export const getHalfWidth = () => 7.5;
-export const barrierD = () => 11;
-export const surfaceAt = (s,d) => Math.abs(d)<=getHalfWidth(s) ? 'asphalt' : 'offtrack';
+export const barrierD = () => 11.9;
+export function surfaceAt(s,d) {
+  if(Math.abs(d)<=getHalfWidth(s)) return 'asphalt';
+  return Math.abs(d)<8.45 ? 'kerb' : 'offtrack';
+}
 const tmp = new Vector3();
 export function getNormalLeft(s,out) {
   getTangent(s,out);
