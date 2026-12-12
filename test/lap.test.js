@@ -42,6 +42,21 @@ test('only forward sector sequences count, with interpolated finish times',()=>{
   assert.ok(Math.abs(car.best-100.25)<1e-6);
 });
 
+test('a car spawned mid-lap records no bogus split or best lap',()=>{
+  const L=track.trackLength, car={s:L-10};
+  initTiming(car,L-10);
+  car.s=5;
+  advance(car,L-10,100,1,3);
+  assert.equal(car.lap,2);
+  assert.equal(car.best,Infinity);
+  assert.ok(car.sectorBests.every(v=>!Number.isFinite(v)));
+  car.s=track.sectorBoundaries[0]-5;
+  advance(car,5,150,1,3);
+  car.s=track.sectorBoundaries[0]+5;
+  advance(car,track.sectorBoundaries[0]-5,151,1,3);
+  assert.ok(Number.isFinite(car.sectorBests[0]));
+});
+
 test('twenty cars race five laps, use DRS and service once',()=>{
   const race=createRace({auto:true});
   let opened=false, passed=false;
