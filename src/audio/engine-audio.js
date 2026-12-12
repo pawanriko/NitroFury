@@ -60,7 +60,7 @@ export function createAudio() {
     if(!ctx) return;
     const t=ctx.currentTime;
     master.gain.setTargetAtTime(volume,t,.022);
-    if(!volume) return;
+    // Keep light/impact state current while muted; the zero master gain silences output.
     const p=race.player;
     const load=input.throttle && !input.brake;
     const speed=Math.abs(p.speed);
@@ -91,7 +91,7 @@ export function createAudio() {
       level.gain.setValueAtTime(.4,t);
       level.gain.exponentialRampToValueAtTime(.001,t+(light?.32:.75));
       beep.stop(t+.8);
-      beep.onended=()=>level.disconnect();
+      beep.onended=()=>{beep.disconnect();level.disconnect();};
     }
     previousLight=light;
   }
