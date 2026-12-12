@@ -1,0 +1,21 @@
+{
+  "name": "f1-game",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "APEX GP (working title) — procedural 3D Formula-style racing game in the browser. See docs/CONTRACT.md.",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.2"
+  }
+}

@@ -1,0 +1,19 @@
+* {box-sizing:border-box}
+body {margin:0; background:#16141d; color:white; font: bold 16px Arial,sans-serif; overflow:hidden; user-select:none}
+#webgl-error {padding:5vw}
+canvas,main {position:absolute; inset:0; width:100%; height:100%}
+main {z-index:1; pointer-events:none; font-size:clamp(10px,1.4vw,18px); background:linear-gradient(#321a2444,transparent 22%,transparent 72%,#130f1ab0)}
+header,aside,section,footer,#debug {position:absolute; text-shadow:0 2px 5px #21122355}
+header {top:4%; left:3%; display:flex; align-items:center; font:italic 1000 2em Arial; letter-spacing:-.065em}
+svg {width:1.65em; margin-right:.28em}
+header span {margin-left:.18em; font-weight:400}
+aside {top:4%; right:3%; text-align:right; letter-spacing:.15em; line-height:1.45}
+small {display:block; font-size:.67em; letter-spacing:.21em}
+footer {bottom:5%;left:3%;display:flex;gap:1.4em;font-size:.9em}
+kbd {display:inline-block;text-align:center;background:#1a151d99;font:bold .95em Arial;border:1px solid #ffffffa8;border-radius:.25em;padding:.3em;min-width:2em;margin-right:.22em}
+section {bottom:5%;right:3%;font-style:italic;letter-spacing:.07em;text-align:right;width:13em}
+strong {font-size:5em;line-height:1;letter-spacing:-.065em;margin-right:.08em;font-variant-numeric:tabular-nums}
+#meter {height:.52em;background:#ffffff50;transform:skew(-23deg);margin-top:.5em;mask:repeating-linear-gradient(90deg,black 0 4%,transparent 4% 5%)}
+i {display:block;background:#ff5228;height:100%;transform-origin:left}
+#debug {top:14%;left:3%;padding:.7em;background:#100e19db;font:13px monospace;white-space:pre}
+@media(max-width:660px){footer{flex-direction:column;gap:.4em}}

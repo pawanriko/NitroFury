@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APEX GP — Red Mesa</title>
+    <link rel="stylesheet" href="/src/hud/hud.css">
+  </head>
+  <body>
+    <div id="webgl-error" role="alert" hidden>
+      <h1>WebGL is not available</h1>
+      <p>This game needs WebGL2. Try a current Chrome/Edge/Firefox, and make sure hardware acceleration is enabled in your browser settings.</p>
+    </div>
+    <main hidden>
+      <header><svg viewBox="0 0 56 30" aria-hidden="true"><path fill="#ff4725" d="M0 29 24 1h12l-24 28zm18 0L39 4l16 25H42l-5-9-8 9z"/></svg>APEX<span>GP</span></header>
+      <aside>RED MESA<small>FREE PRACTICE</small></aside>
+      <output id="debug" hidden></output>
+      <footer><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Drive</div><div><kbd>C</kbd> Camera</div><div><kbd>X</kbd> Recenter</div></footer>
+      <section><strong id="speed">0</strong> KM/H<div id="meter"><i></i></div></section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
