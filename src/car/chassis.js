@@ -188,9 +188,10 @@ export function createCar(index=0) {
   shadow.position.set(-.075,.032,-.1);
   model.add(flap,shadow);
   for(const part of model.children) part.castShadow=part!==shadow;
-  let compound='M',simplified=false;
+  let compound='M',simplified=false,farAway=false,distant=false;
   model.sync=(car,slope,distance)=>{
-    const distant=distance>26*26, farAway=distance>63*63;
+    if(distance>63*63) farAway=true; else if(distance<55*55) farAway=false;
+    if(distance>26*26) distant=true; else if(distance<22*22) distant=false;
     model.position.copy(car.pos);
     model.rotation.set(-slope,car.yaw,0,'YXZ');
     if(farAway===flap.visible) {
