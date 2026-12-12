@@ -1,5 +1,7 @@
 export const profileKey='apex-gp.profile.v1';
 export const xpStep=300;
+export const closePass=5;
+export const driftPay=seconds=>Math.min(60,Math.floor(seconds*10));
 export const upgradeCost=level=>level>=10?Infinity:100+level*45;
 export function upgrade(p,id) {
   const level=p.carLevels[id]??1,cost=upgradeCost(level);
@@ -49,7 +51,7 @@ export function reward(p,race,id) {
     }
   }
   const finish=100+points*25;
-  const coins=finish+first+bonus;
+  const coins=finish+first+bonus+race.style;
   p.coins+=coins;
   return {coins,xp,finish,first,bonus};
 }

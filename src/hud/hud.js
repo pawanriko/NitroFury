@@ -56,7 +56,7 @@ export function updateHud(r,dt) {
   });
   text('drs',p.drsOpen?'DRS OPEN':p.drsAvailable?'F · DRS':'DRS');
   $('drs').style.color=p.drsOpen?'#4edaff':p.drsAvailable?'#88ff94':'#9295a3';
-  text('ers',`${p.boost?'BOOST':'ERS'} ${Math.round(p.ers)}%`);
+  text('ers',`NITRO ${Math.round(p.ers)}%`);
   document.querySelector('.energy i').style.transform=`scaleX(${p.ers/100})`;
   const compound=document.querySelector('#tyres b');
   compound.style.color=rings[p.compound];
@@ -66,9 +66,11 @@ export function updateHud(r,dt) {
     tyre.textContent=`${Math.round(life*100)}%`;
     tyre.style.borderColor=life>.4?'#50d9ac':life>.2?'#ffb10f':'#ee3912';
   }
-  text('box',p.pitting?'PIT LIMITER':p.request?'B · CANCEL PIT':'B · PIT STOP');
+  text('box',p.pitting?'PIT LIMITER':p.lap===r.laps?'FINAL LAP':p.request?'B · CANCEL PIT':'B · PIT STOP');
   let msg='',color='';
   if(lights) msg=r.jump?'WAIT FOR LIGHTS OUT':'W / ↑  ·  ACCELERATE AT LIGHTS OUT';
+  else if(r.time<r.until) {msg=r.popup;color='#62ffed';}
+  else if(r.chain>.2) msg=`DRIFT · ${r.chain.toFixed(1)} s`;
   else if(r.time<1 && !r.auto) {msg='GO!';color='#79ffa0';}
   else if(p.pitting) msg=p.stopTime && !p.serviced ? `CHANGING TYRES  ${(2.5-p.stopTime).toFixed(1)} s`:'PIT LANE  ·  60 KM/H';
   else if(p.ghost>0) msg='REJOINING  ·  GHOST';

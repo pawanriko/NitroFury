@@ -187,7 +187,7 @@ function run() {
     if(race.state==='FINISHED' && race.auto) home();
     else if(race.state==='FINISHED'&&!view) {
       const pay=reward(player,race,active.id);
-      $('payout').textContent=pay?`+${pay.coins} coins · +${pay.xp} XP | Finish ${pay.finish} · First clear ${pay.first} · Level bonus ${pay.bonus}`:'';
+      $('payout').textContent=pay?`+${pay.coins} coins · +${pay.xp} XP | Finish ${pay.finish} · Style ${race.style} · First clear ${pay.first} · Level bonus ${pay.bonus}`:'';
       if(pay) wallet(true);
       results(race);panel('results');
     }
@@ -215,6 +215,8 @@ function run() {
       sun.position.set(20,40,100).add(car.pos);
     }
     guide(car,!view && prefs.racingLineAssist && race.state==='RACING');
+    $('race').classList.toggle('boost',!!car.boost);
+    $('race').classList.toggle('flame',!!car.boost && mode==='chase'&&!input.lookBack);
     sparks(car,view?0:elapsed);
     renderer.render(scene,camera);
     if(!view) updateHud(race,elapsed);

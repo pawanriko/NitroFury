@@ -8,7 +8,20 @@ test('garage rejects invalid, unaffordable and duplicate purchases',()=>{
   assert.equal(p.coins,0);
   assert.equal(purchase(p,1),false);
 });
-import {createRace} from '../src/game/race.js';
+import {createRace,stepRace} from '../src/game/race.js';
+test('perfect launch fills nitro, boost consumes it, clean drift earns style',()=>{
+  const r=createRace({count:1}),input={steer:0,throttle:1};
+  stepRace(r,input,1/120);
+  assert.equal(r.player.ers,100);
+  input.ersDeploy=true;
+  for(let i=0;i<220;i++) stepRace(r,input,1/120);
+  const low=r.player.ers;
+  assert.ok(low<100);
+  input.ersDeploy=false; input.drift=true;input.steer=1;
+  for(let i=0;i<85;i++) stepRace(r,input,1/120);
+  input.drift=false;stepRace(r,input,1/120);
+  assert.ok(r.style>0 && r.player.ers>low);
+});
 import {upgrade} from '../src/meta/economy.js';
 import {tune} from '../src/meta/cars.js';
 import {spawn,stepVehicle} from '../src/physics/vehicle.js';

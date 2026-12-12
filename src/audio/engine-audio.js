@@ -4,7 +4,7 @@ import {trackLength} from '../track/circuit.js';
 // A single graph lives across restarts. Only a keyboard or pointer gesture boots it.
 export function createAudio() {
   let ctx, master, engine, sub, filter, motor, wind, slide, crowd, impact, rival, rivalGain;
-  let previousLight=0, hit=false;
+  let previousLight=0, hit=false,lastPass;
   function connect(node,parent) {
     node.connect(parent);
     return node;
@@ -70,6 +70,8 @@ export function createAudio() {
     motor.gain.setTargetAtTime(load?.22:.102,t,.055);
     filter.frequency.setTargetAtTime(load?3400:640,t,.065);
     wind.gain.setTargetAtTime(.000028*speed*speed,t,.14);
+    if(race.whoosh!==lastPass && race.whoosh) wind.gain.setValueAtTime(.82,t);
+    lastPass=race.whoosh;
     slide.gain.setTargetAtTime(Math.min(1,p.slip)*Math.min(.27,speed*.012),t,.048);
     crowd.gain.setTargetAtTime(.12*Math.max(0,1-Math.min(p.s,trackLength-p.s)/230),t,.18);
     let nearest=45,other=0;

@@ -31,7 +31,8 @@ export function updateCamera(camera,car,mode,dt) {
   if(rear) target.set(-18*x,.5,-18*z);
   target.add(car.pos);
   camera.lookAt(target);
-  const fov=(wide ? 52 : 62)+fraction*8;
+  camera.userData.kick=dt?(camera.userData.kick||0)+((car.boost?6:0)-(camera.userData.kick||0))*(1-Math.exp(-dt*10)):0;
+  const fov=(wide ? 52 : 62)+fraction*8+camera.userData.kick;
   if(camera.fov!==fov) {
     camera.fov=fov;
     camera.updateProjectionMatrix();

@@ -3,6 +3,7 @@ import * as track from '../track/circuit.js';
 import {spawn,stepVehicle} from '../physics/vehicle.js';
 import {createRng} from '../core/rng.js';
 import {drive} from '../ai/opponents.js';
+import {score} from '../meta/scoring.js';
 import {advance,initTiming} from './timing.js';
 
 const L=track.trackLength, normal=new Vector3();
@@ -42,12 +43,13 @@ export function createRace({count=20,position=10,seed=7,laps=5,pace=.9,auto=fals
       passUntil:-Infinity,input:{},stuck:0,top:0,stops:0,zone:0,detection:[-99,-99,-99],tyres:new Float32Array(4)});
     place(car,progress,car.startD);
     car.aim=car.d;
-    car.rank=slot+1;
+    car.rank=count===1?1:slot+1;
+    if(!id&&!auto) car.ers=70;
     car.gap=0;
     car.pitLap=Math.max(1,Math.floor(laps/2)+id%2);
     cars.push(car);
   }
-  return {cars,player:cars[0],order:[...cars].sort(rank),time:0,laps,pace,auto,
+  return {cars,player:cars[0],order:[...cars].sort(rank),time:0,laps,pace,auto,style:0,chain:0,
     state:auto || count===1 ? 'RACING' : 'LIGHTS',countdown:0,go:5+rng.range(.2,1.5),passes:0};
 }
 
@@ -169,6 +171,7 @@ export function stepRace(race,controls,dt) {
       } else car.drsOpen=false;
     }
   }
+  if(!race.auto) score(race,controls,dt);
   race.order.sort(rank);
   for(let i=0;i<race.order.length;i++) {
     const car=race.order[i], ahead=race.order[i-1];

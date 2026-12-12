@@ -22,12 +22,13 @@ export function bindInput(action) {
     control.throttle=Number(held.has('KeyW')||held.has('ArrowUp'));
     control.brake=Number(held.has('KeyS')||held.has('ArrowDown'));
     control.ersDeploy=held.has('KeyR');
+    control.drift=held.has('Space');
     control.lookBack=held.has('KeyV');
     control.reset=held.has('KeyX');
   }
   function clear() {
     held.clear();
-    control.reset=control.lookBack=control.ersDeploy=control.drs=false;
+    control.drift=control.reset=control.lookBack=control.ersDeploy=control.drs=false;
     control.shift=0;
     control.throttle=control.brake=control.steer=0;
     debug.hidden=true;
