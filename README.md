@@ -4,7 +4,11 @@ A procedural 3D Formula-style racing game in the browser (Three.js + Vite).
 Every car, circuit, texture and sound is generated in code — no asset files,
 no network requests at runtime.
 
-**Red Mesa Grand Prix — 4.73 km, 20 cars.** Choose 3, 5, 10 or 24 laps,
+**Three circuits, 20 cars.** Select Red Mesa (desert sunset, 4.73 km),
+[Pine Ridge](docs/pine.png) (alpine morning, 5.02 km) or
+[Neon Bay](docs/bay.png) (city after dark, 4.77 km) from the main menu.
+Kerbs and runoff retain normal grip with no warnings or penalties. Barriers still stop the car.
+Choose 3, 5, 10 or 24 laps,
 your grid position, opponents' pace and two tyre compounds in Race setup.
 The default is a five-lap race from P10. Try Rookie pace for learning the circuit.
 See [the contract](docs/CONTRACT.md) for coordinate and simulation conventions.
@@ -31,11 +35,16 @@ npm.cmd run preview
 | RAM | 6 GB DDR3 |
 | Display | 1920 × 1080, 60 Hz |
 
-Low is the default: pixel ratio 1, no post-processing or shadow maps.
-With a 1920 × 1080 drawing buffer in the windowed browser, a short stationary grid
-sample averaged 55 FPS. A separate 4.5-second moving race sample averaged 38.5 FPS
-(97 calls, 177,452 triangles at the final sampled frame). These are short samples,
-not full-race averages. Medium and High enable shadows and cost more GPU time.
+Red Mesa, 20 moving cars, 4.5 seconds from one second after lights out,
+windowed browser with simulated 1920 × 1080 sizing. Not full-race averages.
+
+| Preset | 3D buffer | Average FPS |
+|---|---|---:|
+| Original Low (before update) | 1920 × 1080 | 38.5 |
+| Balanced (default) | 1600 × 900 | 55.8 |
+| Performance | 1280 × 720 | 59.5 |
+
+The two lighter presets scale the 3D scene only. Medium and High enable shadows.
 Captures: [menu](docs/menu.png), [chase](docs/chase.png), [cockpit](docs/cockpit.png),
 [wide](docs/wide.png), [grid](docs/hud.png).
 
