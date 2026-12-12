@@ -26,6 +26,8 @@ export function resetCar(car) {
   car.drsOpen=car.drsAvailable=false;
   car.gear=1;car.manual=false;car.ghost=3;
   car.resetThisLap=true;
+  car.zone=car.s>firstStart && car.s<firstEnd ? 1 : car.s>secondStart && car.s<secondEnd ? 2 : 0;
+  car.detection.fill(-99);
 }
 export function createRace({count=20,position=10,seed=7,laps=5,pace=.9,auto=false,at=0,compound='M',next='S'}={}) {
   const rng=createRng(seed), cars=[];
@@ -104,7 +106,9 @@ function contact(a,b) {
 export function stepRace(race,controls,dt) {
   if(race.state==='LIGHTS') {
     race.countdown+=dt;
-    if(controls.throttle) race.jump=true;
+    if(controls.throttle && race.prevThrottle===false) race.jump=true;
+    race.prevThrottle=!!controls.throttle;
+    controls.shift=0;controls.drs=false;
     if(race.countdown>=race.go) race.state='RACING';
     return;
   }
@@ -133,7 +137,7 @@ export function stepRace(race,controls,dt) {
         sum+=car.tyres[i]=Math.min(1,car.tyres[i]+wear*bias);
       }
       car.wear=sum/4;
-      if(car.request && car.prev<L-220 && car.s>=L-220 && car.s<L-215) {
+      if(car.request && car.lap<race.laps && car.prev<L-220 && car.s>=L-220 && car.s<L-215) {
         car.pitting=true;car.request=car.serviced=car.boost=car.drsOpen=false;
         car.entryD=car.d;car.stopTime=0;
       }
@@ -147,6 +151,7 @@ export function stepRace(race,controls,dt) {
   for(let i=0;i<cars.length;i++) for(let j=i+1;j<cars.length;j++) contact(cars[i],cars[j]);
   for(const car of cars) {
     advance(car,car.prev,race.time,dt,race.laps);
+    if(car.lap>=race.laps) car.request=false;
     if(car.splitAt===car.sectorStart && car.splitAt>race.time-dt && car.split>0) {
       const i=(car.sector+2)%3;
       car.purple=cars.every(other=>car.split<=other.sectorBests[i]);
