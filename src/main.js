@@ -9,6 +9,7 @@ import {createRace,stepRace,resetCar} from './game/race.js';
 import {updateCamera} from './camera/cameras.js';
 import {updateHud,debug,results} from './hud/hud.js';
 import {createSparks} from './fx/particles.js';
+import {createAudio} from './audio/engine-audio.js';
 
 const $=id=>document.getElementById(id);
 const options=captureParams();
@@ -18,6 +19,12 @@ catch {$('webgl-error').hidden=false;}
 if(renderer) run();
 
 function run() {
+  const audio=createAudio();
+  addEventListener('keydown',audio.unlock);
+  addEventListener('pointerdown',audio.unlock);
+  $('volume').value=55;
+  const mute=()=>$('sound').classList.toggle('muted');
+  $('sound').onclick=mute;
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(62,1,.07,1200);
   const sky=addSky(scene,options.seed);
   addRoad(scene);
@@ -67,11 +74,12 @@ function run() {
   $('resume').onclick=back;
   $('quit').onclick=$('exit').onclick=home;
   const input=bindInput(code=>{
+    if(code==='KeyM') mute();
     if(code==='KeyP'||code==='Escape') {if(view) back();else panel('pause');return;}
     if(view==='home' && (code==='Enter'||code==='KeyW'||code==='ArrowUp')) start();
     if(view) return;
     if(code==='KeyC') {
-      mode=mode==='cockpit'?'chase':'cockpit';
+      mode=mode==='chase'?'cockpit':mode==='cockpit'?'tvpod':'chase';
       snap=true;
     }
     if(code==='KeyB'&&!race.player.pitting) race.player.request=!race.player.request;
@@ -108,6 +116,7 @@ function run() {
     }
     if(race.state==='FINISHED'&&!view) {results(race);panel('results');}
     const simMs=performance.now()-startTime;
+    audio.update(race,input,view||$('sound').classList.contains('muted')?0:+$('volume').value/100);
     for(let i=0;i<models.length;i++) {
       const c=race.cars[i], model=models[i];
       model.visible=!!c && c.pos.distanceToSquared(car.pos)<360*360;

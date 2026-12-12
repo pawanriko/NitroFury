@@ -19,10 +19,11 @@ export function updateCamera(camera,car,mode,dt) {
   const x=Math.sin(car.yaw), z=Math.cos(car.yaw);
   const cockpit=mode==='cockpit', wide=mode==='wide'||mode==='grid';
   const rear=mode==='rear';
-  const back=rear ? 2.5 : cockpit ? -.12 : wide ? 14 : 6.25+fraction*.75;
+  const pod=mode==='tvpod';
+  const back=rear ? 2.5 : pod ? .9 : cockpit ? -.12 : wide ? 14 : 6.25+fraction*.75;
   const side=wide ? 13 : 0;
-  eye.set(side*z-back*x,cockpit ? .973 : wide ? 9 : 2.23,-side*x-back*z).add(car.pos);
-  camera.position.lerp(eye,dt && !cockpit ? 1-Math.exp(-dt*14) : 1);
+  eye.set(side*z-back*x,cockpit ? .973 : pod ? 1.51 : wide ? 9 : 2.23,-side*x-back*z).add(car.pos);
+  camera.position.lerp(eye,dt && !cockpit && !pod ? 1-Math.exp(-dt*18) : 1);
   target.set(11*x,cockpit ? .36 : wide ? -4 : -.35,11*z);
   if(rear) target.set(-18*x,.5,-18*z);
   target.add(car.pos);

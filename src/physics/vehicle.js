@@ -5,7 +5,7 @@ export function spawn(track,s) {
   s = (s%track.trackLength+track.trackLength)%track.trackLength;
   return {s,d:0,pos:track.getCentre(s,new Vector3()),vel:new Vector3(),
     speed:0,yaw:track.headingAt(s),steerVisual:0,surface:'asphalt',
-    gear:1,rpm:3500,manual:false,wheelAngle:0,impact:0,ghost:0,
+    gear:1,rpm:3500,manual:false,wheelAngle:0,impact:0,ghost:0,slip:0,
     ers:100,wear:0,compound:'M',drsOpen:false,drsAvailable:false};
 }
 
