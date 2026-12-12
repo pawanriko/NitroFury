@@ -14,6 +14,7 @@
       <header>
         <div class="brand"><svg viewBox="0 0 56 30"><path fill="#ff4322" d="M0 29 14 1h7L7 29zm11 0L25 1h9l2 15 8-15h11L41 29h-10l-2-15-8 15z"/></svg>NITRO<em>FURY</em></div>
         <nav>
+          <span id="wallet"></span>
           <button id="sound" aria-label="Toggle audio" title="Mute (M)"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
           <button data-view="help" aria-label="Controls" title="Controls"><svg viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M4 9h2m2 0h2m2 0h2m2 0h3M4 12h2m2 0h2m2 0h2m2 0h3M7 15h10"/></svg></button>
           <button data-view="settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M3 6h8m4 0h6M3 12h2m4 0h12M3 18h12m4 0h2"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
@@ -63,6 +64,7 @@
       </article>
       <article id="results" hidden>
         <h2 id="finish"></h2>
+        <p id="payout"></p>
         <div id="standings"></div>
         <button class="primary" id="again">Race again</button><button id="exit">Main menu</button>
       </article>
@@ -71,6 +73,7 @@
       <div id="tower"><i style="color:#ff643e">NITRO / FURY</i><div id="lap"></div><div id="ranks"></div></div>
       <aside><strong id="time"></strong><small id="best"></small><canvas id="map"></canvas></aside>
       <div id="notice"></div>
+      <div id="cash"></div>
       <div id="lights" hidden><i></i><i></i><i></i><i></i><i></i></div>
       <div id="tyres"><b></b><div id="life"><i></i><i></i><i></i><i></i></div><div id="box"></div></div>
       <section>

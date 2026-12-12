@@ -1,4 +1,7 @@
 *{box-sizing:border-box}
+#wallet,#cash,#payout{color:#ffda6a;background:#10121de8;padding:.65em .85em;border-radius:5px;font-size:.88em;line-height:1.5}
+#cash{position:absolute;left:2.6%;bottom:29%;font-size:.76em}
+#payout:empty{display:none}
 [hidden]{display:none!important}
 body{margin:0;background:#12121a;color:white;font:bold clamp(11px,1.45vw,19px) Arial,sans-serif;overflow:hidden;user-select:none;font-variant-numeric:tabular-nums}
 #webgl-error{padding:6vw}

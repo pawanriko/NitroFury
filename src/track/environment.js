@@ -121,7 +121,9 @@ export function addRoad(scene) {
     indices.push(i,i+2,i+1,i+1,i+2,i+3);
   }
   const n=track.sampleCount*2, step=track.trackLength/n;
-  const roadMaterial=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true,map});
+  const surface={side:T.DoubleSide,vertexColors:true,map};
+  const roadMaterial=new T.MeshLambertMaterial(surface);
+  const baked=new T.MeshBasicMaterial({...surface,toneMapped:false,color:night?0x9795c5:pine?0xebefff:0xffe6d6});
   function flush() {
     const geo=new T.BufferGeometry();
     geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
@@ -131,6 +133,8 @@ export function addRoad(scene) {
     geo.computeVertexNormals();
     const road=new T.Mesh(geo,roadMaterial);
     road.receiveShadow=true;
+    road.userData.surface={lit:roadMaterial,baked};
+    road.renderOrder=1;
     scene.add(road);
     positions.length=colors.length=indices.length=uv.length=0;
   }
@@ -164,6 +168,7 @@ export function addRoad(scene) {
   flush();
   const ground=new T.Mesh(new T.PlaneGeometry(4000,4000),new T.MeshBasicMaterial({color:night?0x19182e:pine?0x54794c:0xbc805c,toneMapped:false}));
   ground.rotation.x=-Math.PI/2; ground.position.y=-.04;
+  ground.renderOrder=5;
   scene.add(ground);
   const postGeo=new T.BoxGeometry(.4,1.15,5.3),postMaterial=new T.MeshLambertMaterial();
   const matrix=new T.Matrix4();

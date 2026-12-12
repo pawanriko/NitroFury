@@ -8,7 +8,7 @@ function surface(width,height,draw,cutout=false) {
   canvas.width=width;canvas.height=height;
   draw(canvas.getContext('2d'));
   const map=new T.CanvasTexture(canvas);
-  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+  map.colorSpace=T.SRGBColorSpace;map.anisotropy=cutout?1:2;
   return new T.MeshBasicMaterial({map,side:T.DoubleSide,alphaTest:cutout?.32:0,toneMapped:false});
 }
 function label(text,background='#181925',ink='#fff') {

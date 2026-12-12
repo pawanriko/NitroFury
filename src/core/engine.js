@@ -28,7 +28,10 @@ export function configureGraphics(renderer,scene,quality) {
   shadow.map?.dispose();
   shadow.map=null;
   scene.traverse(o=>{
+    const surface=o.userData.surface;
+    if(surface) o.material=enabled?surface.lit:surface.baked;
     if(o.isInstancedMesh && o.material.isMeshLambertMaterial) o.castShadow=high;
+    if(o.isInstancedMesh) o.renderOrder=o.material.alphaTest?2:1;
     if(o.material) o.material.needsUpdate=true;
   });
   return sun;

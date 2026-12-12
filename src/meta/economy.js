@@ -1,0 +1,41 @@
+export const profileKey='apex-gp.profile.v1';
+export const xpStep=300;
+export function profile(storage) {
+  const p={coins:0,xp:0,level:1,ownedCars:[0],selected:0,carLevels:{},paint:{},
+    careerStars:{},bestByTrack:{},claimedLevelRewards:[],wins:{}};
+  try {
+    const data=JSON.parse((storage??localStorage).getItem(profileKey));
+    if(data && Number.isSafeInteger(data.coins) && data.coins>=0 &&
+       Number.isSafeInteger(data.xp) && data.xp>=0 && Array.isArray(data.ownedCars) &&
+       data.ownedCars.includes(0) && Array.isArray(data.claimedLevelRewards)) {
+      Object.assign(p,data);
+      p.level=1+Math.floor(p.xp/xpStep);
+    }
+  } catch { /* No usable save. */ }
+  return p;
+}
+export function saveProfile(p) {
+  try {localStorage.setItem(profileKey,JSON.stringify(p));return true;}
+  catch {return false;}
+}
+export function reward(p,race,id) {
+  if(race.paid || race.state!=='FINISHED' || race.auto || race.cars.length<2) return;
+  race.paid=true;
+  const points=21-race.player.rank;
+  const xp=30+points*4;
+  const first=p.wins[id]?0:250;
+  p.wins[id]=true;
+  p.xp+=xp;
+  let bonus=0;
+  while(p.level<1+Math.floor(p.xp/xpStep)) {
+    p.level++;
+    if(!p.claimedLevelRewards.includes(p.level)) {
+      bonus+=200;
+      p.claimedLevelRewards.push(p.level);
+    }
+  }
+  const finish=100+points*25;
+  const coins=finish+first+bonus;
+  p.coins+=coins;
+  return {coins,xp,finish,first,bonus};
+}

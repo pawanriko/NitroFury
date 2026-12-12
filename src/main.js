@@ -13,6 +13,8 @@ import {updateHud,debug,results} from './hud/hud.js';
 import {showCircuits} from './hud/tracks.js';
 import {createSparks} from './fx/particles.js';
 import {createAudio} from './audio/engine-audio.js';
+import {active} from './track/catalog.js';
+import {profile,reward,saveProfile,xpStep} from './meta/economy.js';
 
 const $=id=>document.getElementById(id);
 const options=captureParams();
@@ -26,6 +28,13 @@ if(renderer) run();
 
 function run() {
   showCircuits();
+  const player=profile();
+  function wallet(write=false) {
+    const failed=write && !saveProfile(player);
+    $('cash').textContent=`◉ ${player.coins}`;
+    $('wallet').textContent=`LV ${player.level} · ${player.xp%xpStep}/${xpStep} XP　◉ ${player.coins}${failed?' · UNSAVED':''}`;
+  }
+  wallet();
   const audio=createAudio();
   addEventListener('keydown',audio.unlock);
   addEventListener('pointerdown',audio.unlock);
@@ -160,7 +169,12 @@ function run() {
       accumulator-=dt;
     }
     if(race.state==='FINISHED' && race.auto) home();
-    else if(race.state==='FINISHED'&&!view) {results(race);panel('results');}
+    else if(race.state==='FINISHED'&&!view) {
+      const pay=reward(player,race,active.id);
+      $('payout').textContent=pay?`+${pay.coins} coins · +${pay.xp} XP | Finish ${pay.finish} · First clear ${pay.first} · Level bonus ${pay.bonus}`:'';
+      if(pay) wallet(true);
+      results(race);panel('results');
+    }
     const simMs=performance.now()-startTime;
     audio.update(race,input,view||$('sound').classList.contains('muted')?0:+$('volume').value/100);
     for(let i=0;i<models.length;i++) {
