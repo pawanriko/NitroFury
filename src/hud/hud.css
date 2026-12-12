@@ -11,8 +11,8 @@
 #race.flame:after{inset:68% auto auto 50%;transform:translateX(-50%);width:10vh;height:9vh;background:radial-gradient(ellipse at top,#fff,#32eaff 22%,#344fff99 49%,transparent 72%) 0 0/50% 100%;mask:none}
 .boost .energy{color:#60fff3}
 .energy i{mask:linear-gradient(90deg,black 49%,transparent 49% 51%,black 51%)}
-#modes{margin-top:1.5em}
-#modes button{padding:0 .9em;min-height:3em}
+#modes{margin-top:1.5em;gap:.5em;flex-wrap:wrap;max-width:34em}
+#modes button{padding:0 .9em;min-height:3em;flex:0 0 auto;white-space:nowrap;width:auto}
 #fleet,#paint{display:grid;grid-template-columns:repeat(3,1fr);gap:.35em}
 #fleet button,#paint button{margin:0;padding:.35em;font-size:.75em;letter-spacing:0;display:block}
 #fleet button[aria-pressed=true],#paint button[aria-pressed=true]{border:2px solid #ff5737}

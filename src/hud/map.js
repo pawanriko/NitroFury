@@ -11,7 +11,7 @@ export function makeMap(canvas) {
     line.lineTo(x(p),y(p));
   }
   line.closePath();
-  return function draw(cars,player) {
+  return function draw(cars,player,ghost) {
     c.clearRect(0,0,250,336);
     c.lineWidth=13;c.strokeStyle='#191d27af';c.stroke(line);
     c.lineWidth=5;c.strokeStyle='#ffffffca';c.stroke(line);
@@ -20,6 +20,7 @@ export function makeMap(canvas) {
       c.fillStyle=fill;c.fill();c.strokeStyle='#151622';c.lineWidth=2;c.stroke();
     }
     for(const car of cars) if(car!==player) marker(car,6,car.color);
+    if(ghost) marker({pos:ghost},7,'#8ef6ff');
     marker(player,11,'#ff4725');
   };
 }

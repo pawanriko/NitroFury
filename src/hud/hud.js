@@ -25,7 +25,7 @@ export function debug(dt,sim,stats) {
 export function updateHud(r,dt) {
   const p=r.player;
   mapTimer-=dt;
-  if(mapTimer<=0) {map(r.cars,p);mapTimer=1/20;}
+  if(mapTimer<=0) {map(r.cars,p,r.ghostPos);mapTimer=1/20;}
   const lights=r.state==='LIGHTS';
   $('lights').hidden=!lights;
   if(lights) for(let i=0;i<5;i++) $('lights').children[i].classList.toggle('on',r.countdown>=i+1);

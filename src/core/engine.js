@@ -38,8 +38,8 @@ export function configureGraphics(renderer,scene,quality) {
 }
 
 // Keep the HUD at native resolution, even on the integrated-GPU presets.
-export function sizeRenderer(renderer,quality) {
-  const cap=quality==='fast'?720:quality==='low'?900:Infinity;
+export function sizeRenderer(renderer,quality,tier=0) {
+  const cap=(quality==='fast'?720:quality==='low'?900:Infinity)*[1,.8,.64][tier];
   const scale=Math.min(1,cap/innerHeight,cap*16/9/innerWidth);
   renderer.setSize(Math.round(innerWidth*scale),Math.round(innerHeight*scale),false);
 }

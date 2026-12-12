@@ -86,6 +86,7 @@ function run() {
   const ghostPos=new T.Vector3(),ghostLeft=new T.Vector3();
   let race, mode=options.shot, view, last=0,accumulator=0,snap=true,hold=0;
   let trial=false,samples=[],sampleT=0,prevLap,bestGhost;
+  let govTier=0,govEma=0,govHot=0,govClean=0;
   let vehicleKey='0:0';
   const selected=garage(player,wallet,(id,paint)=>{
     const key=`${id}:${paint}`;
@@ -116,6 +117,7 @@ function run() {
       return;
     }
     configureGraphics(renderer,scene,prefs.quality);
+    govTier=0;
     resize();
   };
   const dt=1/120;
@@ -224,7 +226,7 @@ function run() {
     } else home();
   }
   function resize() {
-    sizeRenderer(renderer,$('quality').value);
+    sizeRenderer(renderer,$('quality').value,govTier);
     camera.aspect=innerWidth/innerHeight;
     camera.updateProjectionMatrix();
   }
@@ -263,6 +265,15 @@ function run() {
       if(pay) wallet(true);
       results(race);panel('results');
     }
+    govEma=govEma?govEma*.95+elapsed*1000*.05:elapsed*1000;
+    if(!view&&race.state==='RACING'&&$('quality').value==='low') {
+      if(govEma>22) {govHot+=elapsed;govClean=0;}
+      else {govHot=0;govClean=govEma<17&&govTier>0?govClean+elapsed:0;}
+      if(govHot>4&&govTier<2) {
+        govTier++;govHot=0;resize();
+        race.popup='PERFORMANCE MODE';race.until=race.time+3;
+      } else if(govClean>20) {govTier--;govClean=0;resize();}
+    }
     const simMs=performance.now()-startTime;
     audio.update(race,input,view||$('sound').classList.contains('muted')?0:+$('volume').value/100);
     for(let i=0;i<models.length;i++) {
@@ -291,6 +302,7 @@ function run() {
       }
       const at=bestGhost&&sampleAt(bestGhost.samples,race.time-car.lapStart);
       ghost.visible=!!at;
+      race.ghostPos=at?ghostPos:null;
       if(at) {
         track.getCentre(at[0],ghostPos).addScaledVector(track.getNormalLeft(at[0],ghostLeft),at[1]);
         ghostPos.y=track.getCentreY(at[0]);
