@@ -39,7 +39,7 @@ export function addSky(scene,seed) {
   c.fillStyle='#fffbd6';
   c.beginPath();c.arc(2180,night?542:610,night?19:39,0,Math.PI*2);c.fill();
   const layers=night?['#322960','#25234b','#171b42','#111432']:
-    pine?['#e8f5ff','#7296b6','#446b82','#254f58']:['#d98a73','#a9635b','#734657','#45354d'];
+    pine?['#9dbfd6','#7296b6','#446b82','#254f58']:['#d98a73','#a9635b','#734657','#45354d'];
   for (const [layer,color] of layers.entries()) {
     c.fillStyle=color;
     c.beginPath();c.moveTo(0,1024);
@@ -47,7 +47,7 @@ export function addSky(scene,seed) {
       const t=x*Math.PI/2048;
       const peaks=Math.sin(t*9+layer*9)*26+Math.cos(t*21+layer)*11+Math.sin(t*53)*4;
       const mesa=Math.min(1,Math.max(0,(Math.sin(t*13+layer*5)-.52)*7))*30;
-      const ridge=pine?600+layer*35+peaks*(2.7-layer*.44):644+layer*22+peaks-mesa;
+      const ridge=pine?640+layer*35+peaks*(1.9-layer*.35):644+layer*22+peaks-mesa;
       c.lineTo(x,ridge+range(-2,2)+Math.sin(t*121)*4+Math.sin(t*351)*1.6);
     }
     c.lineTo(4096,1024);c.fill();
