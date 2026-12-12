@@ -4,8 +4,9 @@ export const cars=[
   ['Vega Hyperion','B',81,81,74,83],['Ion Phantom','B',80,83,85,80],['Solar ApexOne','A',88,87,85,89]
 ].map(([name,tier,...stats],id)=>({id,name,tier,stats}));
 
-export function tune(id) {
-  const [speed,accel,handling,nitro]=cars[id].stats;
+export const ratings=(id,level)=>cars[id].stats.map(n=>Math.min(100,Math.round(n*(1+.015*(level-1)))));
+export function tune(id,level=1) {
+  const [speed,accel,handling,nitro]=ratings(id,level);
   return {speed:1+(speed-60)*.003,accel:1+(accel-60)*.005,
     handling:1+(handling-60)*.003,nitro:1+(nitro-60)*.02};
 }

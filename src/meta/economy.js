@@ -1,5 +1,12 @@
 export const profileKey='apex-gp.profile.v1';
 export const xpStep=300;
+export const upgradeCost=level=>level>=10?Infinity:100+level*45;
+export function upgrade(p,id) {
+  const level=p.carLevels[id]??1,cost=upgradeCost(level);
+  if(!p.ownedCars.includes(id)||p.coins<cost) return false;
+  p.coins-=cost;p.carLevels[id]=level+1;
+  return true;
+}
 export const prices=[0,400,650,900,1200,1500,1900,2300,2900];
 export function purchase(p,id) {
   if(!Number.isInteger(id)||!Number.isFinite(prices[id])||p.coins<prices[id]||p.ownedCars.includes(id)) return false;

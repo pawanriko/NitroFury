@@ -26,10 +26,11 @@ export function drive(car,cars,time,pace) {
   const look=clamp(v*.68,14,57), future=car.s+look;
   let desired=targetSpeed(car.s+v*.18)*car.skill*pace*Math.sqrt(grip(car));
   let offset=line[at(future)]+car.bias;
-  let leader=null, gap=34;
+  let leader=null, gap=34, alongside=null;
   for(const other of cars) {
     if(other===car || other.ghost || other.pitting) continue;
     const delta=track.deltaS(other.s,car.s);
+    if(Math.abs(delta)<6 && Math.abs(other.d-car.d)<3.2) alongside=other;
     if(delta>0 && delta<gap && Math.abs(other.d-car.d)<2.8) {
       leader=other;gap=delta;
     }
@@ -41,11 +42,7 @@ export function drive(car,cars,time,pace) {
   }
   if(car.passUntil>car.progress) offset=car.passD;
   if(leader && gap<12) desired=Math.min(desired,Math.max(2,leader.speed+(gap-8)*2));
-  for(const other of cars) {
-    if(other===car || other.ghost || other.pitting) continue;
-    if(Math.abs(track.deltaS(other.s,car.s))<6 && Math.abs(other.d-car.d)<3.2)
-      offset=other.d+(other.d>car.d?-3.1:3.1);
-  }
+  if(alongside) offset=alongside.d+(alongside.d>car.d?-3.1:3.1);
   car.aim+=clamp(offset-car.aim,-.023,.023);
   track.getCentre(future,target).addScaledVector(track.getNormalLeft(future,normal),clamp(car.aim,-4.3,4.3));
   target.sub(car.pos);

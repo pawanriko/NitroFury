@@ -113,7 +113,7 @@ function run() {
   function load(config) {
     race=createRace({...config,seed:options.seed});
     for(const c of race.cars) c.color=paints[c.id%10];
-    for(const c of race.cars) c.tune=tune(c.id?c.id%9:player.selected);
+    for(const c of race.cars) c.tune=c.id?tune(c.id%9):tune(player.selected,player.carLevels[player.selected]);
     hold=accumulator=0;
     snap=true;
   }

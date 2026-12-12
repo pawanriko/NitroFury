@@ -45,7 +45,7 @@ export function getCurvature(s) {
 export function project(pos,hintS,out) {
   const first = hintS == null ? 0 : Math.floor(hintS/step)-4;
   const end = hintS == null ? sampleCount : first+9;
-  let best = Infinity;
+  let best = Infinity, closestX=0, closestZ=0;
   for (let i=first; i<end; i++) {
     const j=wrap(i), a=points[j], b=points[j+1];
     const x=b.x-a.x, z=b.z-a.z;
@@ -55,9 +55,10 @@ export function project(pos,hintS,out) {
     if (dist<best) {
       best=dist;
       out.s=((j+u)*step)%trackLength;
-      getNormalLeft(out.s,tmp);
-      out.d=dx*tmp.x+dz*tmp.z;
+      closestX=dx; closestZ=dz;
     }
   }
+  getNormalLeft(out.s,tmp);
+  out.d=closestX*tmp.x+closestZ*tmp.z;
   return out;
 }

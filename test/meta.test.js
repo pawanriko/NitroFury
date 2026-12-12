@@ -9,6 +9,28 @@ test('garage rejects invalid, unaffordable and duplicate purchases',()=>{
   assert.equal(purchase(p,1),false);
 });
 import {createRace} from '../src/game/race.js';
+import {upgrade} from '../src/meta/economy.js';
+import {tune} from '../src/meta/cars.js';
+import {spawn,stepVehicle} from '../src/physics/vehicle.js';
+import * as track from '../src/track/circuit.js';
+test('paid upgrades reduce 0–200 time and stop at level ten',()=>{
+  const p={coins:5000,ownedCars:[0],carLevels:{}};
+  function sprint(){
+    const car=spawn(track,0);
+    car.tune=tune(0,p.carLevels[0]);
+    for(let i=0;i<1200;i++){
+      stepVehicle(car,{steer:0,throttle:1},track,1/120);
+      if(car.speed>=200/3.6) return i;
+    }
+    assert.fail('200 km/h not reached');
+  }
+  const stock=sprint();
+  assert.equal(upgrade(p,2),false);
+  for(let i=0;i<9;i++) assert.ok(upgrade(p,0));
+  assert.ok(sprint()<stock);
+  assert.equal(upgrade(p,0),false);
+  assert.equal(p.coins,2075);
+});
 
 test('finish pays by rank once, first clear and level rewards persist',()=>{
   const amounts=[1,10,20].map(rank=>{
