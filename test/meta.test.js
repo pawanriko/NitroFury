@@ -76,6 +76,17 @@ test('steering sensitivity scales turn rate and unset equals 1.0',()=>{
   assert.ok(hi>mid&&mid>lo);
 });
 
+test('ghost samples interpolate across the start-line wrap',async ()=>{
+  const {sampleAt}=await import('../src/meta/trial.js');
+  const L=track.trackLength,samples=[[0,L-10,1],[1,5,-2],[2,115,0]];
+  assert.equal(sampleAt(samples,-1),null);
+  assert.equal(sampleAt(samples,3),null);
+  const mid=sampleAt(samples,.5);
+  assert.ok(Math.abs(mid[0]-(L-2.5))<1e-9);
+  assert.equal(mid[1],-.5);
+  assert.deepEqual(sampleAt(samples,2),[115,0]);
+});
+
 test('finish pays by rank once, first clear and level rewards persist',()=>{
   const amounts=[1,10,20].map(rank=>{
     const p=profile({getItem:()=>null}),r=createRace({position:rank});

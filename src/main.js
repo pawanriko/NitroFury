@@ -14,6 +14,8 @@ import {showCircuits} from './hud/tracks.js';
 import {createSparks} from './fx/particles.js';
 import {createAudio} from './audio/engine-audio.js';
 import {createTouch} from './hud/touch.js';
+import {sampleAt} from './meta/trial.js';
+import {clock} from './game/timing.js';
 import {active,circuits} from './track/catalog.js';
 import {events,eligible,grade,total} from './meta/career.js';
 import {garage} from './hud/garage.js';
@@ -74,7 +76,16 @@ function run() {
     scene.add(m);
     return m;
   });
+  const ghost=new T.Group();
+  ghost.add(createCar(1,player.selected,player.paint[player.selected]??0));
+  ghost.children[0].traverse(o=>{
+    if(o.isMesh) {o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.32;o.material.depthWrite=false;}
+  });
+  ghost.visible=false;
+  scene.add(ghost);
+  const ghostPos=new T.Vector3(),ghostLeft=new T.Vector3();
   let race, mode=options.shot, view, last=0,accumulator=0,snap=true,hold=0;
+  let trial=false,samples=[],sampleT=0,prevLap,bestGhost;
   let vehicleKey='0:0';
   const selected=garage(player,wallet,(id,paint)=>{
     const key=`${id}:${paint}`;
@@ -138,6 +149,7 @@ function run() {
     snap=true;
   }
   function load(config) {
+    trial=false;samples=[];sampleT=0;prevLap=undefined;bestGhost=null;
     race=createRace({...config,seed:options.seed});
     for(const c of race.cars) c.color=paints[c.id%10];
     for(const c of race.cars) c.tune=c.id?tune(c.id%9):tune(player.selected,player.carLevels[player.selected]);
@@ -149,6 +161,16 @@ function run() {
     load({auto:true,count:1,at:track.trackLength-120});
     panel('home');
   }
+  function startTrial() {
+    event=null;
+    load({count:1,laps:24,at:0});
+    trial=true;
+    bestGhost=player.bestByTrack?.[active.id];
+    mode=$('camera').value;
+    race.prevThrottle=!!input.throttle;
+    panel(null);
+  }
+  $('trial').onclick=startTrial;
   function start() {
     load({laps:event?.laps??+$('laps').value,pace:event?.pace??+$('pace').value,position:event?10:+$('position').value,
       compound:$('compound').value,next:$('next').value});
@@ -252,6 +274,30 @@ function run() {
         if(sun.castShadow) for(const part of model.children) part.castShadow=!part.material.transparent && c.pos.distanceToSquared(car.pos)<10000;
       }
     }
+    if(trial && race.state==='RACING') {
+      if(race.time-sampleT>=.2) {sampleT=race.time;samples.push([race.time-car.lapStart,car.s,car.d]);}
+      if(car.lastLap && car.lastLap!==prevLap) {
+        prevLap=car.lastLap;
+        const prevBest=bestGhost?.time;
+        race.popup=prevBest&&car.lastLap>=prevBest?`LAP ${clock(car.lastLap)} +${(car.lastLap-prevBest).toFixed(2)}`:`BEST LAP ${clock(car.lastLap)}`;
+        race.until=race.time+2.5;
+        if(!prevBest||car.lastLap<prevBest) {
+          samples.push([car.lastLap,car.s,car.d]);
+          bestGhost={time:car.lastLap,samples};
+          (player.bestByTrack??={})[active.id]=bestGhost;
+          saveProfile(player);
+        }
+        samples=[];sampleT=race.time;
+      }
+      const at=bestGhost&&sampleAt(bestGhost.samples,race.time-car.lapStart);
+      ghost.visible=!!at;
+      if(at) {
+        track.getCentre(at[0],ghostPos).addScaledVector(track.getNormalLeft(at[0],ghostLeft),at[1]);
+        ghostPos.y=track.getCentreY(at[0]);
+        ghost.position.copy(ghostPos);
+        ghost.rotation.set(0,track.headingAt(at[0]),0);
+      }
+    } else ghost.visible=false;
     updateCamera(camera,car,race.auto?'menu':input.lookBack?'rear':mode,snap?0:elapsed);
     for(const obj of chunks) {
       const {center,radius}=obj.userData.bounds;
