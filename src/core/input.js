@@ -5,7 +5,8 @@ export function bindInput(action) {
   function key(event) {
     if(event.ctrlKey || event.altKey || event.metaKey) return;
     const code=event.code;
-    if(event.target.tagName==='SELECT' || event.target.tagName==='INPUT') return;
+    if(event.type==='keydown' && (event.target.tagName==='SELECT' || event.target.tagName==='INPUT') && code!=='Escape') return;
+    if(event.type==='keydown' && event.target.tagName==='BUTTON' && code==='Enter') return;
     if(code==='Tab' || code.startsWith('Arrow')) event.preventDefault();
     if(event.type==='keydown') {
       if(event.repeat) return;

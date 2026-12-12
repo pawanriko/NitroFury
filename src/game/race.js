@@ -20,6 +20,9 @@ export function resetCar(car) {
   place(car,car.s,0);
   car.speed=car.steerVisual=car.stuck=0;
   car.yaw=track.headingAt(car.s);
+  car.aim=0;
+  car.vel.set(0,0,0);
+  car.drsOpen=car.drsAvailable=false;
   car.gear=1;car.manual=false;car.ghost=3;
   car.strikes=3;
 }
@@ -33,7 +36,7 @@ export function createRace({count=20,position=10,seed=7,laps=5,pace=.9,auto=fals
     Object.assign(car,{id,code:codes[id],startD:count===1 ? 0 : slot%2 ? -3 : 3,
       skill:rng.range(.96,1.035),delay:rng.range(.11,.56),bias:rng.range(-.6,.6),
       compound:id ? ['S','M','H'][id%3] : compound,next:id ? (id%3===1?'S':'M') : next,
-      passUntil:-Infinity,input:{},stuck:0,top:0,stops:0,zone:0,detection:[-99,-99,-99]});
+      passUntil:-Infinity,input:{},stuck:0,top:0,stops:0,zone:0,detection:[-99,-99,-99],tyres:new Float32Array(4)});
     place(car,progress,car.startD);
     car.aim=car.d;
     car.rank=slot+1;
@@ -55,6 +58,7 @@ function pitStep(car,dt) {
     car.stopTime+=dt;
     if(car.stopTime>=2.5) {
       car.wear=0;
+      car.tyres.fill(0);
       car.compound=car.next;
       car.serviced=true;
       car.stops++;
@@ -74,7 +78,7 @@ function pitStep(car,dt) {
 }
 
 function contact(a,b) {
-  if(a.ghost || b.ghost || a.pitting || b.pitting) return;
+  if(a.finished || b.finished || a.ghost || b.ghost || a.pitting || b.pitting) return;
   const dx=a.pos.x-b.pos.x,dz=a.pos.z-b.pos.z;
   if(dx*dx+dz*dz>36) return;
   const yaw=(a.yaw+b.yaw)*.5;
@@ -123,7 +127,14 @@ export function stepRace(race,controls,dt) {
       if(off && !car.off) {car.strikes++;car.warning=race.time;}
       car.off=off;
       const rate=car.compound==='S'?.27:car.compound==='M'?.17:.105;
-      car.wear=Math.min(1,car.wear+rate*Math.abs(car.speed)*dt/L*(1+.25*car.slip));
+      const wear=rate*Math.abs(car.speed)*dt/L*(1+.25*car.slip);
+      const load=Math.max(-.35,Math.min(.35,car.steerVisual*car.speed));
+      let sum=0;
+      for(let i=0;i<4;i++) {
+        const bias=(i<2 ? 1.025 : .975)+(i%2 ? load : -load);
+        sum+=car.tyres[i]=Math.min(1,car.tyres[i]+wear*bias);
+      }
+      car.wear=sum/4;
       if(car.request && car.prev<L-220 && car.s>=L-220 && car.s<L-215) {
         car.pitting=true;car.request=car.serviced=car.boost=car.drsOpen=false;
         car.entryD=car.d;car.stopTime=0;

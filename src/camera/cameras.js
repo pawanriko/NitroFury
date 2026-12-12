@@ -1,6 +1,6 @@
 import {Vector3} from 'three';
 
-const eye=new Vector3(), target=new Vector3();
+const eye=new Vector3(), target=new Vector3(), previous=new Vector3();
 export function updateCamera(camera,car,mode,dt) {
   if(mode==='menu') {
     const portrait=camera.aspect<1;
@@ -23,6 +23,9 @@ export function updateCamera(camera,car,mode,dt) {
   const back=rear ? 2.5 : pod ? .9 : cockpit ? -.12 : wide ? 14 : 6.25+fraction*.75;
   const side=wide ? 13 : 0;
   eye.set(side*z-back*x,cockpit ? .973 : pod ? 1.51 : wide ? 9 : 2.23,-side*x-back*z).add(car.pos);
+  // Follow forward motion directly so damping only smooths changes in direction.
+  if(dt) camera.position.sub(previous).add(car.pos);
+  previous.copy(car.pos);
   camera.position.lerp(eye,dt && !cockpit && !pod ? 1-Math.exp(-dt*18) : 1);
   target.set(11*x,cockpit ? .36 : wide ? -4 : -.35,11*z);
   if(rear) target.set(-18*x,.5,-18*z);

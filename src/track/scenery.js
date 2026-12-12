@@ -81,7 +81,7 @@ export function addScenery(scene,quality) {
         }
       }
       if(s%24===0) add(s,side*12.95,.55,7.8,.9,1,0xffffff,plane,signs[Math.floor(s/144)%3],-side*Math.PI/2);
-      if(grid) continue;
+      if(grid || (side<0 && ((s>440&&s<600)||(s>2480&&s<2680)))) continue;
       // Low retaining embankments hide the underside of the raised ribbon.
       add(s,side*17,-6,10,12,16,0xb98058);
       if(s%48===0) add(s,side*range(42,64),-3,range(21,48),range(16,40),range(27,58),0xa46a50,rock);

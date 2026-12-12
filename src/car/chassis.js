@@ -115,6 +115,8 @@ function chassis(color,index) {
 }
 
 const tyres=new Map(), bodies=new Map();
+const distantTyres=[.34,.428].map(width=>new T.CylinderGeometry(.36,.36,width,12).rotateZ(Math.PI/2));
+const distantRubber=new T.MeshLambertMaterial({color:0x272632});
 function wheel(compound,rear) {
   const key=compound+rear;
   if(!tyres.has(key)) {
@@ -170,17 +172,21 @@ export function createCar(index=0) {
   shadow.position.set(-.075,.032,-.1);
   model.add(flap,shadow);
   for(const part of model.children) part.castShadow=part!==shadow;
-  let compound='M';
-  model.sync=(car,slope)=>{
+  let compound='M',simplified=false;
+  model.sync=(car,slope,distant)=>{
     model.position.copy(car.pos);
     model.rotation.set(-slope,car.yaw,0,'YXZ');
     flap.rotation.x=car.drsOpen ? -1.38 : -.15;
     for(let i=0;i<4;i++) {
-      if(compound!==car.compound) wheels[i].geometry=wheel(car.compound,i>=2);
+      if(compound!==car.compound || simplified!==distant) {
+        wheels[i].geometry=distant?distantTyres[Number(i>=2)]:wheel(car.compound,i>=2);
+        wheels[i].material=distant?distantRubber:rubber;
+      }
       wheels[i].rotation.x=car.wheelAngle;
       if(i<2) wheels[i].rotation.y=-car.steerVisual;
     }
     compound=car.compound;
+    simplified=distant;
   };
   return model;
 }

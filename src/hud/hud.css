@@ -70,6 +70,8 @@ section{right:2.6%;width:16em}
 .energy{gap:.7em;font-size:.78em}
 .energy i{height:.42em;flex:1;background:#5ffcd8}
 #tyres{left:2.6%;font-size:.82em;line-height:1.6}
+#life{display:grid;grid-template-columns:1fr 1fr;gap:.35em .75em;margin:.5em 0}
+#life i{font-size:.94em;text-align:center;font-style:normal;background:#ffffff17;border-radius:4px;padding:.08em .24em;border-bottom:2px solid}
 #debug{top:2%;left:50%;transform:translateX(-50%);z-index:3;padding:.7em;background:#100e19db;font:13px monospace;white-space:pre}
 @media(max-height:510px){article{font-size:10px}.intro{top:47%}#ranks div{padding:.28em .6em}}
 @media(max-aspect-ratio:1/1){.intro{top:30%}h1{font-size:14vw}.actions{bottom:6%}#tower{font-size:.75em}section{font-size:.85em}}

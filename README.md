@@ -4,9 +4,12 @@ A procedural 3D Formula-style racing game in the browser (Three.js + Vite).
 Every car, circuit, texture and sound is generated in code — no asset files,
 no network requests at runtime.
 
-**Status: M0 — Red Mesa, 1.44 km closed practice loop.** Keyboard handling prototype.
-See `docs/CONTRACT.md` for the approved coordinate and simulation conventions and
-`C:\Users\zecxo\.opencode\plan\f1-racing-game-plan.md` (v2) for the full spec.
+**Red Mesa Grand Prix — 4.73 km, 20 cars.** Choose 3, 5, 10 or 24 laps,
+your grid position, opponents' pace and two tyre compounds in Race setup.
+The default is a five-lap race from P10. Try Rookie pace for learning the circuit.
+See [the contract](docs/CONTRACT.md) for coordinate and simulation conventions.
+
+![Racing at Red Mesa](docs/chase.png)
 
 ## Run (once dependencies are installed)
 
@@ -29,20 +32,32 @@ npm.cmd run preview
 | Display | 1920 × 1080, 60 Hz |
 
 Low is the default: pixel ratio 1, no post-processing or shadow maps.
-M0 chase check: 60 FPS over 4.5 s at a 1920 × 1080 drawing buffer in the
-windowed in-app browser, 10 calls and 14,052 triangles. No console errors.
-Single-car sample only. Captures: [chase](docs/chase.png), [cockpit](docs/cockpit.png),
-[wide](docs/wide.png), [HUD](docs/hud.png).
+With a 1920 × 1080 drawing buffer in the windowed browser, a short stationary grid
+sample averaged 55 FPS. A separate 4.5-second moving race sample averaged 38.5 FPS
+(97 calls, 177,452 triangles at the final sampled frame). These are short samples,
+not full-race averages. Medium and High enable shadows and cost more GPU time.
+Captures: [menu](docs/menu.png), [chase](docs/chase.png), [cockpit](docs/cockpit.png),
+[wide](docs/wide.png), [grid](docs/hud.png).
 
-## M0 controls
+## Controls
 
-W/↑ accelerate, S/↓ brake then reverse, A/D or ←/→ steer, C switches chase and
-cockpit, X recenters at rest, hold Tab for frame and simulation stats.
+- W/↑ accelerate, S/↓ brake then reverse, A/D or ←/→ steer. Wait for lights out.
+- Q/E downshift/upshift and engage manual. Hold X for half a second to
+  recenter, stop and restore automatic shifting. This invalidates the best-lap attempt.
+- F toggles DRS above 100 km/h if within one second at a detection line.
+  Brake to close. Hold R for battery boost. Braking recovers energy.
+- B requests or cancels a pit stop. Request before the final 220 m of a lap.
+  The car automatically enters the pit lane, changes tyres in 2.5 s and rejoins.
+- C cycles chase, cockpit and T-cam. Hold V to look back. L toggles the
+  racing line (green: clear, yellow: near target speed, red: brake).
+- P or Esc pauses, M mutes, hold Tab for frame and simulation stats.
+
 For stills use `?shot=wide&at=200&paused=1` (also chase, cockpit, hud, grid;
-`at` is metres along the lap). Run `node --test` for the lap check.
+`at` is metres along the lap). Run `node --test` for the digital-input lap,
+sector timing and simulated five-lap race with DRS and pit stops.
 
 ## Milestones
 
 M0 skeleton+greybox → M1 circuit+timing → M2 car+physics → M3 AI (9→19 gate) →
 M4 race systems → M5 environment → M6 audio+cameras → M7 polish/ship → M8 stretch.
-Each milestone ends with screenshots + fps/draw-call numbers + clean console + a commit.
+M7 is the single-player release. Weather, damage, ghosts and multiplayer are outside this build.

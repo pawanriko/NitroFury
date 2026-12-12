@@ -7,9 +7,31 @@ export function createRenderer(quality) {
   const renderer = new T.WebGLRenderer({canvas,context});
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.outputColorSpace = T.SRGBColorSpace;
-  renderer.setPixelRatio(quality === 'high' ? Math.min(devicePixelRatio,2) : quality === 'med' ? 1.5 : 1);
   document.body.prepend(canvas);
   return renderer;
+}
+
+export function configureGraphics(renderer,scene,quality) {
+  const high=quality==='high', enabled=quality!=='low';
+  renderer.setPixelRatio(high ? Math.min(devicePixelRatio,2) : enabled ? 1.5 : 1);
+  renderer.shadowMap.enabled=enabled;
+  renderer.shadowMap.type=T.PCFShadowMap;
+  const sun=scene.children.find(o=>o.isDirectionalLight);
+  sun.castShadow=enabled;
+  scene.add(sun.target);
+  const shadow=sun.shadow;
+  Object.assign(shadow.camera,{left:-56,right:56,top:56,bottom:-56,near:1,far:230});
+  shadow.camera.updateProjectionMatrix();
+  shadow.mapSize.setScalar(high?2048:1024);
+  shadow.normalBias=.035;
+  shadow.bias=-.0003;
+  shadow.map?.dispose();
+  shadow.map=null;
+  scene.traverse(o=>{
+    if(o.isInstancedMesh && o.material.isMeshLambertMaterial) o.castShadow=high;
+    if(o.material) o.material.needsUpdate=true;
+  });
+  return sun;
 }
 
 export function captureParams() {
@@ -17,6 +39,6 @@ export function captureParams() {
   return {
     shot:p.get('shot') || 'chase', at:Number(p.get('at')) || 0,
     paused:p.get('paused') === '1', seed:p.has('seed') ? Number(p.get('seed')) >>> 0 : 7,
-    quality:['med','high'].includes(p.get('quality')) ? p.get('quality') : 'low',
+    quality:['low','med','high'].includes(p.get('quality')) ? p.get('quality') : null,
   };
 }

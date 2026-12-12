@@ -1,5 +1,7 @@
 import * as T from 'three';
-import {createRenderer,captureParams} from './core/engine.js';
+import {createRenderer,captureParams,configureGraphics} from './core/engine.js';
+import {preferences,save} from './core/settings.js';
+import {createGuide} from './track/guide.js';
 import {bindInput} from './core/input.js';
 import * as track from './track/circuit.js';
 import {addRoad,addSky} from './track/environment.js';
@@ -13,6 +15,8 @@ import {createAudio} from './audio/engine-audio.js';
 
 const $=id=>document.getElementById(id);
 const options=captureParams();
+const prefs=preferences();
+options.quality??=prefs.quality;
 let renderer;
 try {renderer=createRenderer(options.quality);}
 catch {$('webgl-error').hidden=false;}
@@ -22,26 +26,45 @@ function run() {
   const audio=createAudio();
   addEventListener('keydown',audio.unlock);
   addEventListener('pointerdown',audio.unlock);
-  $('volume').value=55;
-  const mute=()=>$('sound').classList.toggle('muted');
+  $('volume').value=prefs.volume*100;
+  $('camera').value=prefs.defaultCamera;
+  $('quality').value=options.quality;
+  $('assist').checked=prefs.racingLineAssist;
+  $('sound').classList.toggle('muted',prefs.muted);
+  const mute=()=>{
+    prefs.muted=$('sound').classList.toggle('muted');
+    save(prefs);
+  };
   $('sound').onclick=mute;
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(62,1,.07,1200);
   const sky=addSky(scene,options.seed);
   addRoad(scene);
   addScenery(scene,options.quality);
   const sparks=createSparks(scene);
+  const guide=createGuide(scene);
   const models=Array.from({length:20},(_,i)=>{
     const m=createCar(i);
     scene.add(m);
     return m;
   });
   let race, mode=options.shot, view, last=0,accumulator=0,snap=true,hold=0;
+  const sun=configureGraphics(renderer,scene,options.quality);
+  $('volume').oninput=()=>{prefs.volume=+$('volume').value/100;save(prefs);};
+  $('camera').onchange=()=>{mode=prefs.defaultCamera=$('camera').value;save(prefs);snap=true;};
+  $('assist').onchange=()=>{prefs.racingLineAssist=$('assist').checked;save(prefs);};
+  $('quality').onchange=()=>{
+    prefs.quality=$('quality').value;
+    configureGraphics(renderer,scene,prefs.quality);
+    resize();
+    save(prefs);
+  };
   const dt=1/120;
   function panel(name) {
     view=name;
     $('overlay').hidden=!name;
     $('race').hidden=!!name;
     for(const el of document.querySelectorAll('#home,article')) el.hidden=el.id!==name;
+    input.shift=0;input.drs=false;
     document.activeElement.blur();
     $('length').textContent=`${$('laps').value} LAPS`;
     snap=true;
@@ -60,13 +83,12 @@ function run() {
     load({laps:+$('laps').value,pace:+$('pace').value,position:+$('position').value,
       compound:$('compound').value,next:$('next').value});
     mode=$('camera').value;
-    input.shift=0;input.drs=false;
     panel(null);
   }
   function back() {
     if(view==='pause') panel(null);
     else if(view==='results') home();
-    else if(view!=='home') panel(race.auto?'home':'pause');
+    else if(view!=='home') panel(race.auto?'home':race.state==='FINISHED'?'results':'pause');
   }
   for(const el of document.querySelectorAll('[data-view]')) el.onclick=()=>panel(el.dataset.view);
   for(const el of document.querySelectorAll('[data-back]')) el.onclick=back;
@@ -78,6 +100,10 @@ function run() {
     if(code==='KeyP'||code==='Escape') {if(view) back();else panel('pause');return;}
     if(view==='home' && (code==='Enter'||code==='KeyW'||code==='ArrowUp')) start();
     if(view) return;
+    if(code==='KeyL') {
+      $('assist').checked=!prefs.racingLineAssist;
+      $('assist').onchange();
+    }
     if(code==='KeyC') {
       mode=mode==='chase'?'cockpit':mode==='cockpit'?'tvpod':'chase';
       snap=true;
@@ -114,18 +140,28 @@ function run() {
       stepRace(race,input,dt);
       accumulator-=dt;
     }
-    if(race.state==='FINISHED'&&!view) {results(race);panel('results');}
+    if(race.state==='FINISHED' && race.auto) home();
+    else if(race.state==='FINISHED'&&!view) {results(race);panel('results');}
     const simMs=performance.now()-startTime;
     audio.update(race,input,view||$('sound').classList.contains('muted')?0:+$('volume').value/100);
     for(let i=0;i<models.length;i++) {
       const c=race.cars[i], model=models[i];
-      model.visible=!!c && c.pos.distanceToSquared(car.pos)<360*360;
-      if(model.visible) model.sync(c,(track.getCentreY(c.s+2)-track.getCentreY(c.s-2))/4);
+      model.visible=!!c && (!c.finished || c===car) && c.pos.distanceToSquared(car.pos)<360*360;
+      if(model.visible) {
+        const distance=c.pos.distanceToSquared(car.pos);
+        model.sync(c,(track.getCentreY(c.s+2)-track.getCentreY(c.s-2))/4,distance>26*26);
+        if(sun.castShadow) for(const part of model.children) part.castShadow=!part.material.transparent && c.pos.distanceToSquared(car.pos)<10000;
+      }
     }
     updateCamera(camera,car,race.auto?'menu':input.lookBack?'rear':mode,snap?0:elapsed);
     snap=false;
     sky.position.copy(camera.position);
     sky.position.y+=191;
+    if(sun.castShadow) {
+      sun.target.position.copy(car.pos);
+      sun.position.set(20,40,100).add(car.pos);
+    }
+    guide(car,!view && prefs.racingLineAssist && race.state==='RACING');
     sparks(car,view?0:elapsed);
     renderer.render(scene,camera);
     if(!view) updateHud(race,elapsed);

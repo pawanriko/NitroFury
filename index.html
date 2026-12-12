@@ -44,6 +44,7 @@
         <label>Graphics<select id="quality"><option value="low">Low</option><option value="med">Medium</option><option value="high">High</option></select></label>
         <label>Camera<select id="camera"><option value="chase">Chase</option><option value="cockpit">Cockpit</option><option value="tvpod">T-cam</option></select></label>
         <label>Volume<input id="volume" type="range" min="0" max="100"></label>
+        <label>Racing line<input id="assist" type="checkbox"></label>
         <button class="primary" data-back>Done</button>
       </article>
       <article id="help" hidden>
@@ -51,6 +52,7 @@
         <label>Drive<b>WASD / Arrows</b></label><label>Shift down / up<b>Q / E</b></label>
         <label>DRS / Hold boost<b>F / R</b></label><label>Request pit stop<b>B</b></label>
         <label>Camera / Look back<b>C / V</b></label><label>Reset & auto gears<b>Hold X</b></label>
+        <label>Racing line<b>L</b></label>
         <label>Pause / Mute / Stats<b>Esc / M / Tab</b></label>
         <button class="primary" data-back>Back</button>
       </article>
@@ -69,7 +71,7 @@
       <aside><strong id="time"></strong><small id="best"></small><canvas id="map"></canvas></aside>
       <div id="notice"></div>
       <div id="lights" hidden><i></i><i></i><i></i><i></i><i></i></div>
-      <div id="tyres"><b></b><div></div></div>
+      <div id="tyres"><b></b><div id="life"><i></i><i></i><i></i><i></i></div><div id="box"></div></div>
       <section>
         <div id="meter"><i></i></div>
         <div id="digits"><b id="gear"></b><strong id="speed"></strong> KM/H</div>

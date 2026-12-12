@@ -60,7 +60,12 @@ export function updateHud(r,dt) {
   const compound=document.querySelector('#tyres b');
   compound.style.color=rings[p.compound];
   compound.textContent=`${p.compound}  ·  ${Math.round(100-p.wear*100)}% LIFE`;
-  document.querySelector('#tyres div').textContent=p.pitting?'PIT LIMITER':p.request?'B · CANCEL PIT':'B · PIT STOP';
+  for(let i=0;i<4;i++) {
+    const tyre=$('life').children[i], life=1-p.tyres[i];
+    tyre.textContent=`${Math.round(life*100)}%`;
+    tyre.style.borderColor=life>.4?'#50d9ac':life>.2?'#ffb10f':'#ee3912';
+  }
+  text('box',p.pitting?'PIT LIMITER':p.request?'B · CANCEL PIT':'B · PIT STOP');
   let msg='',color='';
   if(lights) msg=r.jump?'WAIT FOR LIGHTS OUT':'W / ↑  ·  ACCELERATE AT LIGHTS OUT';
   else if(r.time<1 && !r.auto) {msg='GO!';color='#79ffa0';}
@@ -72,12 +77,12 @@ export function updateHud(r,dt) {
     msg=`S${p.sector||3}   ${clock(p.split)}`;
     color=p.purple?'#dc93ff':p.personal?'#85ff9c':'white';
   } else if(p.request) msg=`BOX THIS LAP  ·  ${p.next} TYRES`;
-  else if(p.speed<1 && !r.auto) msg='W / ↑  ·  DRIVE';
+  else if(Math.abs(p.speed)<1 && !r.auto) msg='W / ↑  ·  DRIVE';
   text('notice',msg);
   $('notice').style.color=color;
 }
 export function results(r) {
   text('finish',`Finished P${r.player.rank}`);
   $('standings').innerHTML='<div><b>POS</b><b>CAR</b><b>GAP</b><b>BEST</b><b>KM/H</b></div>'+r.order.map(c=>
-    `<div class="${c.id===0?'you':''}"><b>${c.rank}</b><b>${c.code}</b><b>${c.finished?clock(c.finished-r.order[0].finished):`+${c.gap.toFixed(2)}`}</b><b>${clock(c.best)}</b><b>${Math.round(c.top*3.6)}</b></div>`).join('');
+    `<div class="${c.id===0?'you':''}"><b>${c.rank}</b><b>${c.code}</b><b>${c.rank===1?clock(c.finished):c.finished?`+${(c.finished-r.order[0].finished).toFixed(2)}`:`L${c.lap}`}</b><b>${clock(c.best)}</b><b>${Math.round(c.top*3.6)}</b></div>`).join('');
 }
