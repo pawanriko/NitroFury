@@ -1,14 +1,8 @@
-import {CatmullRomCurve3, Vector3} from 'three';
+import {Vector3} from 'three';
+import {active} from './catalog.js';
 
-const curve = new CatmullRomCurve3([
-  [0,0],[0,200],[0,425],[32,510],[130,555],[225,515],[275,378],
-  [375,280],[500,285],[620,410],[740,462],[862,440],[925,330],
-  [925,100],[925,-230],[920,-490],[866,-550],[790,-510],[762,-356],
-  [693,-280],[590,-298],[518,-440],[500,-663],[416,-755],[260,-750],
-  [178,-705],[176,-620],[238,-526],[224,-439],[110,-426],[28,-370],
-  [0,-288],[0,-150],
-].map(([x,z]) => new Vector3(x,0,z)), true);
-curve.arcLengthDivisions = 3000;
+const curve=active.path;
+export const drsZones=active.zones;
 export const SAMPLE_STEP_M = 5;
 export const trackLength = curve.getLength();
 export const sectorBoundaries=[trackLength*.34,trackLength*.67,trackLength];
@@ -30,7 +24,7 @@ export function getCentre(s,out) {
 export const getTangent = (s,out) => sample(tangents,s,out).normalize();
 export function getCentreY(s) {
   const u=2*Math.PI*s/trackLength;
-  return 3*(1-Math.cos(u))*(1+.7*Math.sin(3*u));
+  return active.elevation*(1-Math.cos(u))*(1+.7*Math.sin(3*u));
 }
 export const getHalfWidth = () => 7.5;
 export const barrierD = () => 11.9;

@@ -6,6 +6,7 @@ import {drive} from '../ai/opponents.js';
 import {advance,initTiming} from './timing.js';
 
 const L=track.trackLength, normal=new Vector3();
+const [[firstStart,firstEnd],[secondStart,secondEnd]]=track.drsZones;
 const codes=['YOU','RAI','SOL','KAI','NIX','VES','ASH','JIN','LOU','RIO','SUN','IVO','PAZ','LEX','VAL','ORI','ZEN','BEA','MAX','REN'];
 const rank=(a,b)=>a.finished && b.finished ? a.finished-b.finished :
   a.finished ? -1 : b.finished ? 1 : b.progress-a.progress;
@@ -150,7 +151,7 @@ export function stepRace(race,controls,dt) {
       const i=(car.sector+2)%3;
       car.purple=cars.every(other=>car.split<=other.sectorBests[i]);
     }
-    const zone=car.s>10 && car.s<350 ? 1 : car.s>1770 && car.s<2380 ? 2 : 0;
+    const zone=car.s>firstStart && car.s<firstEnd ? 1 : car.s>secondStart && car.s<secondEnd ? 2 : 0;
     if(zone!==car.zone) {
       car.drsAvailable=false;
       car.zone=zone;

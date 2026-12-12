@@ -1,10 +1,11 @@
 import {Vector3} from 'three';
 import * as track from '../track/circuit.js';
+import {active,projection} from '../track/catalog.js';
 
 export function makeMap(canvas) {
   const c=canvas.getContext('2d'), line=new Path2D(), p=new Vector3();
   canvas.width=250;canvas.height=336;
-  const x=v=>236-v.x*.231, y=v=>144-v.z*.231;
+  const {x,y}=projection(active,canvas.width,canvas.height,16);
   for(let i=0;i<track.sampleCount;i++) {
     track.getCentre(i*track.trackLength/track.sampleCount,p);
     line.lineTo(x(p),y(p));

@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {createRng} from '../core/rng.js';
 import * as track from './circuit.js';
+import {active} from './catalog.js';
 
 function surface(width,height,draw,cutout=false) {
   const canvas=document.createElement('canvas');
@@ -69,10 +70,12 @@ export function addScenery(scene,quality) {
     batches.get(key).items.push([dummy.matrix.clone(),color]);
   }
   const steel=0x565363, ivory=0xc8c1b4, dark=0x30303c,glass=0x35475b;
+  const [backStart,backEnd]=active.zones[1];
+  const stands=[[-205,186,-1],...[active.braking[0],backEnd+95].map(s=>[s+30,s+117,track.getCurvature(s+50)>0?-1:1])];
   for(let s=0;s<track.trackLength;s+=12) {
     const grid=Math.abs(track.deltaS(s,0))<260;
     for(const side of [-1,1]) {
-      if(grid||Math.abs(track.getCurvature(s))>.006 || (s>1800&&s<2450)) {
+      if(grid||Math.abs(track.getCurvature(s))>.006 || (s>backStart&&s<backEnd)) {
         for(let i=0;i<2;i++) {
           const t=s+6*i;
           add(t,side*13.6,2.15,.115,3.05,.12,steel);
@@ -81,7 +84,7 @@ export function addScenery(scene,quality) {
         }
       }
       if(s%24===0) add(s,side*12.95,.55,7.8,.9,1,0xffffff,plane,signs[Math.floor(s/144)%3],-side*Math.PI/2);
-      if(grid || (side<0 && ((s>440&&s<600)||(s>2480&&s<2680)))) continue;
+      if(grid || stands.some(([a,b,d])=>side===d && s>a-20 && s<b+24)) continue;
       // Low retaining embankments hide the underside of the raised ribbon.
       add(s,side*17,-6,10,12,16,0xb98058);
       if(s%48===0) add(s,side*range(42,64),-3,range(21,48),range(16,40),range(27,58),0xa46a50,rock);
@@ -106,7 +109,7 @@ export function addScenery(scene,quality) {
       add(s+1.24,16,12.2,.065,1.35,2.45,s%72?0xff431b:0xf3ede0);
     }
   }
-  for(const [begin,end,side] of [[-205,186,-1],[470,554,-1],[2510,2630,-1]]) {
+  for(const [begin,end,side] of stands) {
     for(let s=begin;s<end;s+=18) {
       const facing=-side*Math.PI/2;
       add(s,side*27,1,15,3,18.1,steel);
@@ -117,24 +120,24 @@ export function addScenery(scene,quality) {
       add(s,side*22,11.5,14,.5,.25,steel);
     }
   }
-  for(const s of [-175,-80,25,116,210,480,580,1020,1560,1910,2350,2640,3440,4100]) {
+  for(const s of [-175,-80,25,116,210,...active.braking]) {
     const d=s<230?-17:15;
     add(s,d,9,.25,18,.25,steel);
     add(s,d,18,5,1.9,.3,dark);
     for(let i=-3;i<=3;i++) for(const y of [17.6,18.4]) add(s,d+i*.66,y,.51,.54,.34,0xffffff,box,lit);
   }
-  for(const s of [15,900,1780,2450,3850]) {
+  for(const s of [15,active.braking[2],backStart+8,backEnd+25,active.braking.at(-2)]) {
     for(const side of [-1,1]) add(s,side*12.8,3.5,.46,7,.64,dark);
     add(s,0,7.5,26,2.5,1,dark);
     for(const face of [0,Math.PI]) for(let i=-1;i<=1;i++)
       add(s+(face?-.53:.53),i*8.6,7.5,8.6,2.4,1,0xffffff,plane,signs[Math.abs(i)],face);
     if(s===15) for(let i=-2;i<=2;i++) add(s,i*.69,5.65,.6,1.3,.5,dark);
   }
-  for(const turn of [425,835,1220,1550,2480,2820,3390,3770,4030,4280]) {
+  for(const turn of active.braking) {
     const side=track.getCurvature(turn+60)>0?-1:1;
     boards.slice(0,3).forEach((mat,i)=>add(turn-150+i*50,side*11.5,1.45,2,1.52,1,0xffffff,plane,mat,Math.PI));
   }
-  for(const s of [10,1770]) add(s,-11.3,1.5,2,1.5,1,0xffffff,plane,boards[3],Math.PI);
+  for(const [s] of active.zones) add(s,-11.3,1.5,2,1.5,1,0xffffff,plane,boards[3],Math.PI);
   const tint=new T.Color();
   for(const {shape,mat,items} of batches.values()) {
     const mesh=new T.InstancedMesh(shape,mat,items.length);
