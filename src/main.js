@@ -18,6 +18,7 @@ const $=id=>document.getElementById(id);
 const options=captureParams();
 const prefs=preferences();
 options.quality??=prefs.quality;
+if(location.search.includes('quality=')) prefs.quality=options.quality;
 let renderer;
 try {renderer=createRenderer(options.quality);}
 catch {$('webgl-error').hidden=false;}
@@ -63,9 +64,16 @@ function run() {
   $('assist').onchange=()=>{prefs.racingLineAssist=$('assist').checked;save(prefs);};
   $('quality').onchange=()=>{
     prefs.quality=$('quality').value;
+    save(prefs);
+    // MSAA is fixed when the WebGL context is created; crossing the High tier needs a reload.
+    if((options.quality==='high')!==($('quality').value==='high')) {
+      const url=new URLSearchParams(location.search);
+      url.set('quality',prefs.quality);
+      location.search='?'+url;
+      return;
+    }
     configureGraphics(renderer,scene,prefs.quality);
     resize();
-    save(prefs);
   };
   const dt=1/120;
   function panel(name) {
@@ -73,7 +81,7 @@ function run() {
     $('overlay').hidden=!name;
     $('race').hidden=!!name;
     for(const el of document.querySelectorAll('#home,article')) el.hidden=el.id!==name;
-    input.shift=0;input.drs=false;
+    input.shift=0;input.drs=false;hold=0;
     document.activeElement.blur();
     $('length').textContent=`${$('laps').value} LAPS`;
     snap=true;
@@ -92,6 +100,7 @@ function run() {
     load({laps:+$('laps').value,pace:+$('pace').value,position:+$('position').value,
       compound:$('compound').value,next:$('next').value});
     mode=$('camera').value;
+    race.prevThrottle=!!input.throttle;
     panel(null);
   }
   function back() {
@@ -117,7 +126,7 @@ function run() {
       mode=mode==='chase'?'cockpit':mode==='cockpit'?'tvpod':'chase';
       snap=true;
     }
-    if(code==='KeyB'&&!race.player.pitting) race.player.request=!race.player.request;
+    if(code==='KeyB'&&!race.player.pitting&&race.player.lap<race.laps) race.player.request=!race.player.request;
   });
   if(location.search.includes('shot=')) {
     load(options.shot==='grid' ? {} : {count:1,at:options.at});
@@ -156,7 +165,7 @@ function run() {
     audio.update(race,input,view||$('sound').classList.contains('muted')?0:+$('volume').value/100);
     for(let i=0;i<models.length;i++) {
       const c=race.cars[i], model=models[i];
-      model.visible=!!c && (!c.finished || c===car) && c.pos.distanceToSquared(car.pos)<360*360;
+      model.visible=!!c && c.pos.distanceToSquared(car.pos)<360*360;
       if(model.visible) {
         const distance=c.pos.distanceToSquared(car.pos);
         model.sync(c,(track.getCentreY(c.s+2)-track.getCentreY(c.s-2))/4,distance);
