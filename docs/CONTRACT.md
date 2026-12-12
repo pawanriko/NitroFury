@@ -126,8 +126,7 @@ types only. No per-call allocations in get*/project (caller-owned `out` objects)
 | Region | Condition | Surface tag |
 |---|---|---|
 | Asphalt | `|d| ≤ halfW(s)` | `asphalt` (grip ×1.0 plan §7) |
-| Kerb | kerb ribbon extends beyond halfW (authored per corner, M1) | `kerb` (×0.92 + rumble) |
-| Runoff/off-track | beyond kerb, inside barrier | `offtrack` (×0.35 + drag) |
+| Kerb and runoff | outside edge line, inside barrier | `asphalt` (normal grip, no penalty) |
 | Barrier | `|d| ≥ barrierD(s) = halfW + margin` (margin authored, ≳3 m) | wall clamp (§4.3) |
 | Pit lane | within pit s-range and pit d-range (M4, plan §9) | `pitlane` (limiter zone) |
 

@@ -24,7 +24,7 @@ export function resetCar(car) {
   car.vel.set(0,0,0);
   car.drsOpen=car.drsAvailable=false;
   car.gear=1;car.manual=false;car.ghost=3;
-  car.strikes=3;
+  car.resetThisLap=true;
 }
 export function createRace({count=20,position=10,seed=7,laps=5,pace=.9,auto=false,at=0,compound='M',next='S'}={}) {
   const rng=createRng(seed), cars=[];
@@ -123,9 +123,6 @@ export function stepRace(race,controls,dt) {
     if(car.pitting) pitStep(car,dt);
     else {
       stepVehicle(car,input,track,dt);
-      const off=car.surface==='offtrack';
-      if(off && !car.off) {car.strikes++;car.warning=race.time;}
-      car.off=off;
       const rate=car.compound==='S'?.27:car.compound==='M'?.17:.105;
       const wear=rate*Math.abs(car.speed)*dt/L*(1+.25*car.slip);
       const load=Math.max(-.35,Math.min(.35,car.steerVisual*car.speed));

@@ -29,14 +29,13 @@ export function stepVehicle(car,input,track,dt) {
     if(car.gear<8 && v>ratios[car.gear]*.96) car.gear++;
     else if(car.gear>1 && v<ratios[car.gear-1]*.85) car.gear--;
   }
-  const off=car.surface==='offtrack';
-  const g=grip(car)*(off?.35:car.surface==='kerb'?.92:1);
+  const g=grip(car);
   if(!car.drsAvailable || v<100/3.6 || input.brake) car.drsOpen=false;
   else if(input.drs) car.drsOpen=!car.drsOpen;
   input.drs=false;
   car.boost=!!(input.ersDeploy && input.throttle && !input.brake && car.ers>0 && !car.pitting);
   car.ers=Math.max(0,Math.min(100,car.ers+dt*(car.boost?-8:input.brake && v>0 ? v*.19 : 0)));
-  const drag=off ? 1.55 : .018;
+  const drag=.018;
   const torque=(v>ratios[car.gear] ? 0 : (15-car.gear*.59)*(v<25?g:1))+(car.boost?3:0);
   const drive=input.brake ? (v>0 ? -(14+Math.min(14,v*.21))*g : -4) : input.throttle*torque;
   v += (drive - v*(drag+(car.drsOpen?.00081:.00093)*Math.abs(v)))*dt;

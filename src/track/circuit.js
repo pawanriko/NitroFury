@@ -34,10 +34,7 @@ export function getCentreY(s) {
 }
 export const getHalfWidth = () => 7.5;
 export const barrierD = () => 11.9;
-export function surfaceAt(s,d) {
-  if(Math.abs(d)<=getHalfWidth(s)) return 'asphalt';
-  return Math.abs(d)<8.45 ? 'kerb' : 'offtrack';
-}
+export const surfaceAt = () => 'asphalt';
 const tmp = new Vector3();
 export function getNormalLeft(s,out) {
   getTangent(s,out);

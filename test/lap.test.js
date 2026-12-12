@@ -11,11 +11,20 @@ test('complete one lap using only throttle and digital steering',()=>{
     const error=Math.sin(Math.atan2(target.x,target.z)-car.yaw);
     const steer=Math.abs(error)>.035 ? -Math.sign(error) : 0;
     stepVehicle(car,{throttle:Number(car.speed<27),brake:0,steer},track,1/120);
-    assert.equal(car.surface,'asphalt');
+    assert.ok(Math.abs(car.d)<track.getHalfWidth(car.s));
     if(last>track.trackLength-1 && car.s<1) return;
     last=car.s;
   }
   assert.fail('No forward lap crossing within four minutes');
+});
+
+test('runoff has the same acceleration as the racing surface',()=>{
+  const centre=spawn(track,0),edge=spawn(track,0);
+  edge.pos.x+=10;
+  for(let i=0;i<120;i++) for(const car of [centre,edge])
+    stepVehicle(car,{throttle:1,brake:0,steer:0},track,1/120);
+  assert.ok(edge.d>8.45);
+  assert.equal(edge.speed,centre.speed);
 });
 
 import {advance,initTiming} from '../src/game/timing.js';

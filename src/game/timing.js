@@ -2,7 +2,7 @@ import {trackLength as L,sectorBoundaries,deltaS} from '../track/circuit.js';
 
 export function initTiming(car,progress=0) {
   Object.assign(car,{progress,lap:1,sector:0,sectorStart:0,lapStart:0,best:Infinity,
-    split:0,splitAt:-10,sectorBests:[Infinity,Infinity,Infinity],strikes:0,finished:0});
+    split:0,splitAt:-10,sectorBests:[Infinity,Infinity,Infinity],resetThisLap:false,finished:0});
 }
 
 export function advance(car,previous,time,dt,laps) {
@@ -17,9 +17,10 @@ export function advance(car,previous,time,dt,laps) {
   if(car.personal) car.sectorBests[car.sector]=car.split;
   if(++car.sector===3) {
     car.lastLap=crossing-car.lapStart;
-    if(car.strikes<3) car.best=Math.min(car.best,car.lastLap);
+    if(!car.resetThisLap) car.best=Math.min(car.best,car.lastLap);
     car.lapStart=crossing;
-    car.sector=car.strikes=0;
+    car.sector=0;
+    car.resetThisLap=false;
     if(car.lap===laps) car.finished=crossing;
     else car.lap++;
   }

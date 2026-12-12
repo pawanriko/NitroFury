@@ -71,7 +71,6 @@ export function updateHud(r,dt) {
   else if(r.time<1 && !r.auto) {msg='GO!';color='#79ffa0';}
   else if(p.pitting) msg=p.stopTime && !p.serviced ? `CHANGING TYRES  ${(2.5-p.stopTime).toFixed(1)} s`:'PIT LANE  ·  60 KM/H';
   else if(p.ghost>0) msg='REJOINING  ·  GHOST';
-  else if(p.off || r.time-p.warning<1.25) msg=p.strikes>=3?'TRACK LIMITS  ·  LAP INVALID':'OFF TRACK';
   else if(p.speed>targetSpeed(p.s+25)+4) {msg='BRAKE';color='#ff613a';}
   else if(r.time-p.splitAt<2.4) {
     msg=`S${p.sector||3}   ${clock(p.split)}`;
