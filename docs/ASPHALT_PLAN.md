@@ -68,10 +68,22 @@ On-screen left/right halves + gas/brake buttons shown only on touch
 devices (pointer: coarse), plus **Auto-accelerate** setting (Touch Drive
 style) and steering sensitivity. Must not regress keyboard path.
 
+### Steering sensitivity (explicit requirement)
+A dedicated **Steering Sensitivity** slider in Settings (0.5×–1.5×,
+default 1.0×), applied as a multiplier on the steering lock in
+`src/physics/vehicle.js` (`lock` curve) so it affects keyboard digital
+steering immediately, and also scales the touch-steer rate in A6.
+Persisted in settings like everything else; HUD/controls screen shows
+the shortcut hint (e.g. `[` / `]` live-adjust during a race, saved on
+release). Gate: at 0.5× the car turns measurably slower at 150 km/h in
+the node sim; at 1.5× faster; default 1.0× reproduces today's feel
+exactly (existing lap test must pass unchanged).
+
 ### Settings expansion
 Persist volume/mute, graphics preset, default camera, racing-line assist
-(existing) + auto-accelerate, touch buttons on/off, steering sensitivity,
-camera shake amount. All sliders functional; MSAA-tier reload rule kept.
+(existing) + steering sensitivity (above), auto-accelerate, touch
+buttons on/off, camera shake amount. All sliders functional;
+MSAA-tier reload rule kept.
 
 ### Graphics upgrades within budget
 - Headlight cones (2 additive quads/car, only player + near rivals;
@@ -102,9 +114,10 @@ FPS/draw-call numbers + console clean + one commit + push)
   60 FPS solo unchanged.
 - **A5 Career ladder** — events, stars, tier unlocks, results stars UI.
   Gate: full ladder completable in sim (auto-driver), save survives reload.
-- **A6 Touch controls** — buttons + auto-accelerate + sensitivity;
-  portrait layout verified (real small viewport). Gate: keyboard path
-  untouched, 0 console errors.
+- **A6 Touch controls + sensitivity** — buttons + auto-accelerate +
+  steering sensitivity slider (keyboard lock multiplier + touch rate,
+  `[`/`]` live adjust); portrait layout verified (real small viewport).
+  Gate: keyboard path untouched at 1.0×, 0 console errors.
 - **A7 Time Trial + ghost** — solo mode, best-lap persistence per track,
   ghost playback if draw-call budget allows (else delta-only fallback).
 - **A8 Ship** — dynamic quality governor, settings completion, README +
