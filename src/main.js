@@ -13,6 +13,7 @@ import {updateHud,debug,results} from './hud/hud.js';
 import {showCircuits} from './hud/tracks.js';
 import {createSparks} from './fx/particles.js';
 import {createAudio} from './audio/engine-audio.js';
+import {createTouch} from './hud/touch.js';
 import {active,circuits} from './track/catalog.js';
 import {events,eligible,grade,total} from './meta/career.js';
 import {garage} from './hud/garage.js';
@@ -45,6 +46,10 @@ function run() {
   $('camera').value=prefs.defaultCamera;
   $('quality').value=options.quality;
   $('assist').checked=prefs.racingLineAssist;
+  $('sensitivity').value=prefs.sensitivity*100;
+  $('sensval').textContent=prefs.sensitivity.toFixed(2)+'×';
+  $('autoaccel').checked=prefs.autoAccel;
+  $('touchbtn').checked=prefs.touch;
   $('sound').classList.toggle('muted',prefs.muted);
   const mute=()=>{
     prefs.muted=$('sound').classList.toggle('muted');
@@ -86,6 +91,9 @@ function run() {
   $('volume').oninput=()=>{prefs.volume=+$('volume').value/100;save(prefs);};
   $('camera').onchange=()=>{mode=prefs.defaultCamera=$('camera').value;save(prefs);snap=true;};
   $('assist').onchange=()=>{prefs.racingLineAssist=$('assist').checked;save(prefs);};
+  $('sensitivity').oninput=()=>{prefs.sensitivity=+$('sensitivity').value/100;$('sensval').textContent=prefs.sensitivity.toFixed(2)+'×';save(prefs);};
+  $('autoaccel').onchange=()=>{prefs.autoAccel=$('autoaccel').checked;save(prefs);};
+  $('touchbtn').onchange=()=>{prefs.touch=$('touchbtn').checked;save(prefs);touch.refresh();};
   $('quality').onchange=()=>{
     prefs.quality=$('quality').value;
     save(prefs);
@@ -172,7 +180,15 @@ function run() {
       snap=true;
     }
     if(code==='KeyB'&&!race.player.pitting&&race.player.lap<race.laps) race.player.request=!race.player.request;
+    if(code==='BracketLeft'||code==='BracketRight') {
+      prefs.sensitivity=Math.round(Math.max(.5,Math.min(1.5,prefs.sensitivity+(code==='BracketRight'?.05:-.05)))*100)/100;
+      $('sensitivity').value=prefs.sensitivity*100;
+      $('sensval').textContent=prefs.sensitivity.toFixed(2)+'×';
+      save(prefs);
+    }
   });
+  input.sensitivity=prefs.sensitivity;
+  const touch=createTouch(()=>prefs.touch);
   if(location.search.includes('shot=')) {
     load(options.shot==='grid' ? {} : {count:1,at:options.at});
     panel(null);
@@ -203,6 +219,11 @@ function run() {
     last=now;
     const car=race.player;
     const startTime=performance.now();
+    input.sensitivity=prefs.sensitivity;
+    input.steer=Math.max(-1,Math.min(1,(input.kbSteer||0)+touch.state.steer));
+    input.ersDeploy=!!input.kbErs||touch.state.nitro;
+    input.throttle=Math.max(input.throttle||0,touch.state.gas?1:0,(prefs.autoAccel&&!input.brake&&!view)?1:0);
+    input.brake=Math.max(input.brake||0,touch.state.brake?1:0);
     if(!options.paused && (!view || race.auto)) accumulator+=Math.min(.1,elapsed);
     while(accumulator>=dt) {
       if(input.reset && !view && race.state==='RACING') {

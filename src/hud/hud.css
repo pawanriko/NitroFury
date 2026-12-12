@@ -1,4 +1,12 @@
 *{box-sizing:border-box}
+#touch{position:absolute;inset:auto 0 0 0;pointer-events:none;touch-action:none}
+#touch .tbtn{position:absolute;pointer-events:auto;min-height:4.5em;width:5.5em;background:#10121ca8;border:1px solid #ffffff55;font-size:1em}
+#touch .tbtn.down{background:#f53518}
+#touch .left{bottom:13%;left:3%}
+#touch .left+.tbtn{left:calc(3% + 6em)}
+#touch .gas{bottom:13%;right:3%}
+#touch .brake{bottom:13%;right:calc(3% + 6em)}
+#touch .nitro{bottom:calc(13% + 5em);right:calc(3% + 6em);width:5.5em}
 #race.boost:before,#race.flame:after{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 10deg,#49ecff55 0 .22deg,transparent .4deg 9deg);mask:radial-gradient(ellipse,transparent 57%,black)}
 #race.flame:after{inset:68% auto auto 50%;transform:translateX(-50%);width:10vh;height:9vh;background:radial-gradient(ellipse at top,#fff,#32eaff 22%,#344fff99 49%,transparent 72%) 0 0/50% 100%;mask:none}
 .boost .energy{color:#60fff3}

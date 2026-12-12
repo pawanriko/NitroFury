@@ -59,7 +59,10 @@
         <label>Graphics<select id="quality"><option value="fast">Performance</option><option value="low">Balanced</option><option value="med">Medium</option><option value="high">High</option></select></label>
         <label>Camera<select id="camera"><option value="chase">Chase</option><option value="cockpit">Cockpit</option><option value="tvpod">T-cam</option></select></label>
         <label>Volume<input id="volume" type="range" min="0" max="100"></label>
+        <label>Steering sensitivity<b id="sensval"></b><input id="sensitivity" type="range" min="50" max="150"></label>
         <label>Racing line<input id="assist" type="checkbox"></label>
+        <label>Auto-accelerate<input id="autoaccel" type="checkbox"></label>
+        <label>Touch buttons<input id="touchbtn" type="checkbox"></label>
         <button class="primary" data-back>Done</button>
       </article>
       <article id="help" hidden>
@@ -67,7 +70,7 @@
         <label>Drive<b>WASD / Arrows</b></label><label>Shift down / up<b>Q / E</b></label>
         <label>DRS / Nitro / Drift<b>F / R / Space</b></label><label>Request pit stop<b>B</b></label>
         <label>Camera / Look back<b>C / V</b></label><label>Reset & auto gears<b>Hold X</b></label>
-        <label>Racing line<b>L</b></label>
+        <label>Racing line / Sensitivity<b>L / [ ]</b></label>
         <label>Pause / Mute / Stats<b>Esc / M / Tab</b></label>
         <button class="primary" data-back>Back</button>
       </article>

@@ -64,6 +64,18 @@ test('paid upgrades reduce 0–200 time and stop at level ten',()=>{
   assert.equal(p.coins,2075);
 });
 
+test('steering sensitivity scales turn rate and unset equals 1.0',()=>{
+  const measure=s=>{
+    const car=spawn(track,0);
+    car.speed=40;
+    for(let i=0;i<72;i++) stepVehicle(car,{throttle:1,steer:1,sensitivity:s},track,1/120);
+    return Math.abs(car.d);
+  };
+  const lo=measure(.5),mid=measure(1),hi=measure(1.5);
+  assert.equal(measure(undefined),mid);
+  assert.ok(hi>mid&&mid>lo);
+});
+
 test('finish pays by rank once, first clear and level rewards persist',()=>{
   const amounts=[1,10,20].map(rank=>{
     const p=profile({getItem:()=>null}),r=createRace({position:rank});

@@ -44,7 +44,7 @@ export function stepVehicle(car,input,track,dt) {
   v += (drive+(car.launch>0&&input.throttle&&!input.brake?6:0) - v*(drag+(car.drsOpen?.00081:.00093)*Math.abs(v)))*dt;
   if (!drive || drive*v<0) v=Math.sign(v)*Math.max(0,Math.abs(v)-1.8*dt);
   v=Math.max(-8,v);
-  const lock=.26/(1+v*v/370)*(drifting?2.4:1);
+  const lock=.26/(1+v*v/370)*(drifting?2.4:1)*(input.sensitivity??1);
   car.steerVisual += (input.steer*lock-car.steerVisual)*(input.steer ? 7 : 13)*dt;
   const lateral=v*v/3.6*Math.tan(car.steerVisual);
   const limitG=Math.min(55,16+.007*v*v)*g*(input.brake?.86:1);

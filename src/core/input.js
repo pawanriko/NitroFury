@@ -18,10 +18,12 @@ export function bindInput(action) {
       if(code==='KeyQ'||code==='ShiftLeft') control.shift=-1;
     } else held.delete(code);
     debug.hidden=!held.has('Tab');
-    control.steer=Number(held.has('KeyD')||held.has('ArrowRight'))-Number(held.has('KeyA')||held.has('ArrowLeft'));
+    control.kbSteer=Number(held.has('KeyD')||held.has('ArrowRight'))-Number(held.has('KeyA')||held.has('ArrowLeft'));
+    control.steer=control.kbSteer;
     control.throttle=Number(held.has('KeyW')||held.has('ArrowUp'));
     control.brake=Number(held.has('KeyS')||held.has('ArrowDown'));
-    control.ersDeploy=held.has('KeyR');
+    control.kbErs=held.has('KeyR');
+    control.ersDeploy=control.kbErs;
     control.drift=held.has('Space');
     control.lookBack=held.has('KeyV');
     control.reset=held.has('KeyX');
@@ -30,7 +32,7 @@ export function bindInput(action) {
     held.clear();
     control.drift=control.reset=control.lookBack=control.ersDeploy=control.drs=false;
     control.shift=0;
-    control.throttle=control.brake=control.steer=0;
+    control.throttle=control.brake=control.steer=control.kbSteer=0;control.kbErs=false;
     debug.hidden=true;
   }
   control.clear=clear;
