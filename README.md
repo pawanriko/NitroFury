@@ -6,11 +6,17 @@
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=17&pause=900&color=FF643E&center=true&vCenter=true&width=560&lines=20+cars.+3+circuits.+1+champion.;Coins,+garage,+career+%26+nitro;Smooth+60+FPS+on+integrated+graphics" alt="NitroFury highlights"/>
 </p>
 
+<p align="center">
+  <img src="docs/anim/dots.gif" alt="Animated loading dots" height="28"/>
+</p>
+
 A browser arcade racer that runs entirely in code — every car, circuit, texture and sound is generated procedurally at runtime. No asset files, no network requests, no installs. Race 20 cars across three circuits, earn coins, build your garage, climb the career ladder.
 
 **▶ Play live: [nitrofury.vercel.app](https://nitrofury.vercel.app)**
 
 ![NitroFury gameplay at Neon Bay](docs/anim/hero.gif)
+
+<p align="center"><b>🏁 Main screenshot</b> — Neon Bay night race with nitro flames (animated)</p>
 
 [![Live Demo](https://img.shields.io/website?url=https%3A%2F%2Fnitrofury.vercel.app&label=Live%20Demo)](#)
 [![Three.js](https://img.shields.io/badge/Three.js-0.187.0-black?logo=three.js)](https://threejs.org/)
@@ -23,6 +29,7 @@ A browser arcade racer that runs entirely in code — every car, circuit, textur
 
 - [✨ Features](#-features)
 - [🎞️ Gameplay Workflow](#️-gameplay-workflow)
+- [📸 Screenshots](#-screenshots)
 - [🛠 Tech Stack](#-tech-stack)
 - [📋 Prerequisites](#-prerequisites)
 - [🚀 Run Locally](#-run-locally)
@@ -58,6 +65,17 @@ A browser arcade racer that runs entirely in code — every car, circuit, textur
 2. **Build your ride** — Open the Garage, buy a car, pick a paint, spend coins on upgrades.
 3. **Race** — Perfect-launch at lights-out, chain drifts and close passes for nitro and coins, pit when tyres fade.
 4. **Live the cockpit** — Switch cameras mid-race (`C`), chase rivals in first person.
+
+---
+
+## 📸 Screenshots
+
+| | |
+|---|---|
+| <img src="docs/menu.png" width="100%"><br><b>🏠 Main Menu</b> — pick a circuit, jump into Garage, Career or Time Trial | <img src="docs/garage.png" width="100%"><br><b>🔧 Garage</b> — 9 cars across Class D–A, paints and Level 1–10 upgrades |
+| <img src="docs/cockpit.png" width="100%"><br><b>🎥 Cockpit View</b> — onboard halo camera with the full racing line ahead | <img src="docs/chase.png" width="100%"><br><b>🏎️ Chase View</b> — live HUD: position tower, minimap, nitro meter and tyre life |
+| <img src="docs/bay.png" width="100%"><br><b>🌃 Neon Bay</b> — night street circuit with skyscrapers and neon barriers | <img src="docs/pine.png" width="100%"><br><b>🌲 Pine Ridge</b> — alpine circuit under pine forests and mountain peaks |
+| <img src="docs/wide.png" width="100%"><br><b>📷 Wide Camera</b> — Red Mesa sweeper with grandstands and racing-line arrows | <img src="docs/anim/workflow.gif" width="100%"><br><b>🎞️ Animated Workflow</b> — menu → garage → race → cockpit in motion |
 
 ---
 
