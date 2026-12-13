@@ -1,5 +1,7 @@
 # NitroFury — browser racing game
 
+**▶ Play live: https://nitrofury.vercel.app**
+
 A procedural 3D Formula-style racing game in the browser (Three.js + Vite).
 Every car, circuit, texture and sound is generated in code — no asset files,
 no network requests at runtime.
