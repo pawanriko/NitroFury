@@ -72,8 +72,8 @@ Before you start, make sure you have:
 ### Step 1: Clone the repository
 
 ```bash
-git clone https://github.com/pawanriko/apex-gp.git
-cd apex-gp
+git clone https://github.com/pawanriko/nitrofury.git
+cd nitrofury
 ```
 
 ### Step 2: Install dependencies
