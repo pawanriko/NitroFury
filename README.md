@@ -1,40 +1,161 @@
-# NitroFury — browser racing game
+# 🏎️ NitroFury
 
-**▶ Play live: https://nitrofury.vercel.app**
+A browser arcade racer that runs entirely in code — every car, circuit, texture and sound is generated procedurally at runtime. No asset files, no network requests, no installs. Race 20 cars across three circuits, earn coins, build your garage, climb the career ladder.
 
-A procedural 3D Formula-style racing game in the browser (Three.js + Vite).
-Every car, circuit, texture and sound is generated in code — no asset files,
-no network requests at runtime.
+**▶ Play live: [nitrofury.vercel.app](https://nitrofury.vercel.app)**
 
-**Three circuits, 20 cars, career progression.** Select Red Mesa (desert sunset, 4.73 km),
-[Pine Ridge](docs/pine.png) (alpine morning, 5.02 km) or
-[Neon Bay](docs/bay.png) (city after dark, 4.77 km) from the main menu.
-Kerbs and runoff retain normal grip with no warnings or penalties. Barriers still stop the car.
-Choose 3, 5, 10 or 24 laps,
-your grid position, opponents' pace and two tyre compounds in Race setup.
-The default is a five-lap race from P10. Try Rookie pace for learning the circuit.
-See [the contract](docs/CONTRACT.md) for coordinate and simulation conventions.
+![NitroFury gameplay at Neon Bay](docs/chase.png)
 
-Earn coins and XP from finishes, close passes and drifts. Spend them in the
-[garage](docs/garage.png) on 9 cars (Class D/C/B/A), paints and level 1–10
-upgrades; progress through the 12-event Career ladder for stars; set best
-laps in Time Trial with a translucent ghost of your best run. Launch with a
-perfect start for instant nitro, hold **R** to boost, hold **Space** to drift.
+[![Live Demo](https://img.shields.io/website?url=https%3A%2F%2Fnitrofury.vercel.app&label=Live%20Demo)](#)
+[![Three.js](https://img.shields.io/badge/Three.js-0.187.0-black?logo=three.js)](https://threejs.org/)
+[![Vite](https://img.shields.io/badge/Vite-8.4.2-646CFF?logo=vite)]()
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-![Racing at Neon Bay](docs/chase.png)
+---
 
-## Run (once dependencies are installed)
+## Table of Contents
 
-Requires Node `^20.19.0 || >=22.12.0` (developed on Node 26) and WebGL2.
+- [✨ Features](#-features)
+- [🛠 Tech Stack](#-tech-stack)
+- [📋 Prerequisites](#-prerequisites)
+- [🚀 Run Locally](#-run-locally)
+- [🏁 Tracks & Modes](#-tracks--modes)
+- [🎮 Controls](#-controls)
+- [⚡ Performance](#-performance)
+- [📁 Project Structure](#-project-structure)
+- [🧪 Testing](#-testing)
+- [📝 License](#-license)
 
-```powershell
-npm.cmd install   # Windows/PowerShell note: use npm.cmd if npm.ps1 is blocked by execution policy
-npm.cmd run dev   # prints a localhost URL, usually http://localhost:5173
-npm.cmd run build
-npm.cmd run preview
+---
+
+## ✨ Features
+
+- **20-car grid racing:** 19 AI opponents with precomputed racing lines, braking zones, overtaking and contact — plus guided pit stops with tyre changes.
+- **Coins, XP & levels:** Finish position, first-clear bonuses, close passes and drift chains all pay out. Level-ups grant bonus coins.
+- **Garage with 9 cars:** Class D/C/B/A racers (Apex Spark → Solar ApexOne), 10 paints, locked silhouettes, and stat bars for Speed / Acceleration / Handling / Nitro.
+- **Upgrades:** Every car levels 1–10 with scaling coin costs. Upgrades measurably change acceleration, top speed, grip and nitro capacity.
+- **Nitro system:** Perfect launch for an instant boost, hold `R` to burn nitro with an FOV kick and exhaust flames. Nitro refills from speed, drifting, braking and close passes.
+- **Career ladder:** 12 events across all circuits and classes. Earn up to 3 stars per event (Top 3 · Speed target · No reset) — 36 stars to fully clear the season.
+- **Time Trial:** Solo laps against your saved best, with delta popups and a translucent ghost of your best run on track and minimap.
+- **Three living circuits:** Desert sunset at Red Mesa, alpine morning at Pine Ridge, and a neon night street race at Neon Bay — each with its own skyline, kerbs and DRS zones.
+- **Fully procedural:** Cars, circuits, grandstands, trees, city skylines, liveries and even the engine audio are generated in code. Zero asset downloads.
+- **Built to run anywhere:** Dynamic resolution governor, LOD cars, chunk-culled scenery and 4 graphics presets keep it smooth on weak integrated GPUs.
+
+---
+
+## 🛠 Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **Language** | Plain JavaScript (ES modules, no TypeScript) |
+| **3D Engine** | Three.js 0.187.0 (pinned) |
+| **Build Tool** | Vite 8.4.2 (pinned) |
+| **Simulation** | Fixed 120 Hz timestep, `(s, d)` track coordinates, SI units |
+| **Audio** | WebAudio synthesized engine / wind / skid / grid beeps — no audio files |
+| **Persistence** | `localStorage` — settings, profile, coins, cars, stars, best laps |
+| **Deployment** | Vercel (static), auto-deploys on every GitHub push |
+
+---
+
+## 📋 Prerequisites
+
+Before you start, make sure you have:
+
+1. **Node.js** 20.19+ (developed on Node 26) — [nodejs.org](https://nodejs.org/)
+2. A modern browser with **WebGL2** enabled
+3. That's it — no environment variables, no accounts, no backend
+
+---
+
+## 🚀 Run Locally
+
+### Step 1: Clone the repository
+
+```bash
+git clone https://github.com/pawanriko/apex-gp.git
+cd apex-gp
 ```
 
-## Test machine
+### Step 2: Install dependencies
+
+```bash
+npm install
+```
+
+> **Windows/PowerShell note:** if `npm.ps1` is blocked by execution policy, use `npm.cmd` instead.
+
+### Step 3: Start the dev server
+
+```bash
+npm run dev
+```
+
+Open the printed URL (usually `http://localhost:5173`) and hit **START RACE**.
+
+### Production build & preview
+
+```bash
+npm run build    # outputs dist/
+npm run preview  # serves the production build locally
+```
+
+### Useful URL parameters
+
+| Parameter | Values | Purpose |
+|---|---|---|
+| `?track=` | `mesa` \| `pine` \| `bay` | Pick a circuit |
+| `?quality=` | `fast` \| `low` \| `med` \| `high` | Graphics preset (Performance / Balanced / Medium / High) |
+| `?shot=chase\|cockpit\|wide\|grid\|hud` | — | Pose the camera/car for stills (add `&at=<metres>&paused=1`) |
+| `?seed=` | uint32 | Deterministic simulation |
+
+---
+
+## 🏁 Tracks & Modes
+
+| Circuit | Setting | Length |
+|---|---|---|
+| **Red Mesa** | Desert sunset | 4.73 km |
+| **Pine Ridge** | Alpine morning | 5.02 km |
+| **Neon Bay** | City after dark | 4.77 km |
+
+| Mode | Description |
+|---|---|
+| **Quick Race** | 3–24 laps vs 19 AI, your grid slot, pace and tyre compounds |
+| **Career** | 12-event ladder with star objectives and class gates |
+| **Time Trial** | Solo laps vs your ghost; best lap saved per circuit |
+
+Kerbs and runoff keep full grip — no warnings, no slowdowns, no penalties. Only the barrier wall stops you.
+
+---
+
+## 🎮 Controls
+
+| Key | Action |
+|---|---|
+| `W` / `↑` | Accelerate |
+| `S` / `↓` | Brake, then reverse |
+| `A` `D` / `←` `→` | Steer |
+| `R` (hold) | Nitro boost |
+| `Space` (hold) | Drift while steering |
+| `F` | DRS (when the HUD shows `F · DRS`) |
+| `B` | Request / cancel pit stop |
+| `Q` / `E` | Manual downshift / upshift |
+| `C` | Camera: chase → cockpit → T-cam |
+| `V` (hold) | Look back |
+| `[` `]` | Steering sensitivity (0.5×–1.5×, saved) |
+| `L` | Racing line assist |
+| `X` (hold) | Reset to track, restore auto gearbox |
+| `Esc` / `P` | Pause |
+| `M` | Mute |
+| `Tab` (hold) | FPS / draw-call debug overlay |
+
+Touch devices get on-screen buttons, and **Auto-accelerate** can be enabled in Settings.
+
+---
+
+## ⚡ Performance
+
+Developed and measured on a modest machine — the game is tuned to stay playable there:
 
 | Item | Value |
 |---|---|
@@ -43,47 +164,48 @@ npm.cmd run preview
 | RAM | 6 GB DDR3 |
 | Display | 1920 × 1080, 60 Hz |
 
-20 moving cars, 4.5-second samples after lights out in the windowed browser.
-Not full-race averages; numbers vary with machine load.
+20-car moving race samples (4.5 s after launch; numbers vary with machine load):
 
-| Preset | 3D buffer | Average FPS |
+| Preset | 3D buffer | FPS |
 |---|---|---:|
-| Original Low (before update) | 1920 × 1080 | 38.5 |
-| Balanced (default) | 1600 × 900 | 48–60 |
-| Performance | 1280 × 720 | 46–60 |
+| Balanced (default) | 1600 × 900 | 52–58 |
+| Performance | 1280 × 720 | 57–59 |
 
-The two lighter presets scale the 3D scene only. Medium and High enable
-shadows. On Balanced, a governor steps the render scale down automatically
-if frame time stays above 22 ms, and back up when it recovers.
-Captures: [menu](docs/menu.png), [chase](docs/chase.png), [cockpit](docs/cockpit.png),
-[garage](docs/garage.png), [wide](docs/wide.png), [grid](docs/hud.png).
+The lighter presets scale the 3D scene only — the HUD stays native resolution. Medium/High enable shadows. On Balanced, a governor automatically steps the render scale down if frame time stays high, and back up when it recovers.
 
-## Controls
+---
 
-- W/↑ accelerate, S/↓ brake then reverse, A/D or ←/→ steer. Wait for lights out.
-- Q/E downshift/upshift and engage manual. Hold X for half a second to
-  recenter, stop and restore automatic shifting. This invalidates the best-lap attempt.
-- F toggles DRS above 100 km/h if within one second at a detection line.
-  Brake to close. Hold R for nitro boost. Braking, drifting and close
-  passes refill nitro; hold Space while steering to drift for style coins.
-- B requests or cancels a pit stop. Request before the final 220 m of a lap.
-  The car automatically enters the pit lane, changes tyres in 2.5 s and rejoins.
-- C cycles chase, cockpit and T-cam. Hold V to look back. L toggles the
-  racing line (green: clear, yellow: near target speed, red: brake).
-- `[` / `]` adjust steering sensitivity (0.5×–1.5×, saved). Settings also
-  offer auto-accelerate and on-screen touch buttons on mobile.
-- P or Esc pauses, M mutes, hold Tab for frame and simulation stats.
+## 📁 Project Structure
 
-For stills use `?shot=wide&at=200&paused=1` (also chase, cockpit, hud, grid;
-`at` is metres along the lap). Run `node --test` for the digital-input lap,
-sector timing, economy/upgrades/career rules and the simulated five-lap race
-with DRS and pit stops.
+```
+src/
+  core/       engine, input, settings, seeded RNG
+  track/      circuit catalog + sampling, sky/road, scenery, racing-line guide
+  physics/    vehicle simulation (gearbox, grip, nitro, barriers)
+  ai/         speed profiles + opponent driving
+  car/        procedural chassis, liveries, LOD tiers
+  camera/     chase / cockpit / T-cam / menu cameras
+  game/       race state machine, timing, pits, DRS
+  meta/       economy, cars, upgrades, career, scoring, time-trial ghost
+  hud/        DOM HUD, minimap, garage, touch controls, track picker
+  audio/      fully synthesized engine & effects
+  fx/         impact sparks
+test/         node:test suites (lap, timing, economy, career, upgrades)
+docs/         contract, upgrade plan, captures
+```
 
-## Milestones
+---
 
-M0 skeleton+greybox → M1 circuit+timing → M2 car+physics → M3 AI (9→19 gate) →
-M4 race systems → M5 environment → M6 audio+cameras → M7 polish/ship →
-A1 economy → A2 garage/cars → A3 upgrades → A4 nitro/scoring → A5 career →
-A6 touch/sensitivity → A7 time trial/ghost → A8 ship. See
-[docs/ASPHALT_PLAN.md](docs/ASPHALT_PLAN.md). Weather, damage and multiplayer
-are outside this build.
+## 🧪 Testing
+
+```bash
+node --test
+```
+
+The suite covers a complete digital-input lap, runoff grip parity, sector timing, mid-lap spawn handling, the full 20-car five-lap race simulation (DRS overtake + exactly one pit stop per car), economy payouts, garage purchases, upgrade effects, career completion and steering sensitivity.
+
+---
+
+## 📝 License
+
+This project is open-source and available under the [MIT License](LICENSE).
