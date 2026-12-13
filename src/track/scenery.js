@@ -44,6 +44,7 @@ export function addScenery(scene,quality) {
       c.fillStyle='#2a2531';c.fillRect(x+2,y+3,7,6);
     }
   });
+  crowd.map.wrapS=crowd.map.wrapT=T.RepeatWrapping;
   const net=surface(256,128,c=>{
     c.strokeStyle='#2c2933';c.lineWidth=1.8;
     for(let x=-128;x<400;x+=12) {
@@ -197,4 +198,5 @@ export function addScenery(scene,quality) {
     mesh.castShadow=quality!=='low' && mat===matte;
     scene.add(mesh);
   }
+  scene.userData.crowdMap=crowd.map;
 }

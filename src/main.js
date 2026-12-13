@@ -39,6 +39,7 @@ function run() {
     const failed=write && !saveProfile(player);
     $('cash').textContent=`◉ ${player.coins}`;
     $('wallet').textContent=`LV ${player.level} · ${player.xp%xpStep}/${xpStep} XP　◉ ${player.coins}${failed?' · UNSAVED':''}`;
+    if(write) {const w=$('wallet');w.classList.remove('bump');void w.offsetWidth;w.classList.add('bump');}
   }
   wallet();
   const audio=createAudio();
@@ -323,6 +324,7 @@ function run() {
       sun.position.set(20,40,100).add(car.pos);
     }
     guide(car,!view && prefs.racingLineAssist && race.state==='RACING');
+    if(scene.userData.crowdMap) scene.userData.crowdMap.offset.y=Math.sin(now*.0022)*.015;
     $('race').classList.toggle('boost',!!car.boost);
     $('race').classList.toggle('flame',!!car.boost && mode==='chase'&&!input.lookBack);
     sparks(car,view?0:elapsed);
