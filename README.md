@@ -1,10 +1,16 @@
-# 🏎️ NitroFury
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=150&section=header&text=NitroFury&fontSize=56&fontColor=ffffff&animation=fadeIn&fontAlignY=36" width="100%"/>
+</p>
+
+<p align="center">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=17&pause=900&color=FF643E&center=true&vCenter=true&width=560&lines=20+cars.+3+circuits.+1+champion.;Coins,+garage,+career+%26+nitro;Smooth+60+FPS+on+integrated+graphics" alt="NitroFury highlights"/>
+</p>
 
 A browser arcade racer that runs entirely in code — every car, circuit, texture and sound is generated procedurally at runtime. No asset files, no network requests, no installs. Race 20 cars across three circuits, earn coins, build your garage, climb the career ladder.
 
 **▶ Play live: [nitrofury.vercel.app](https://nitrofury.vercel.app)**
 
-![NitroFury gameplay at Neon Bay](docs/chase.png)
+![NitroFury gameplay at Neon Bay](docs/anim/hero.gif)
 
 [![Live Demo](https://img.shields.io/website?url=https%3A%2F%2Fnitrofury.vercel.app&label=Live%20Demo)](#)
 [![Three.js](https://img.shields.io/badge/Three.js-0.187.0-black?logo=three.js)](https://threejs.org/)
@@ -16,6 +22,7 @@ A browser arcade racer that runs entirely in code — every car, circuit, textur
 ## Table of Contents
 
 - [✨ Features](#-features)
+- [🎞️ Gameplay Workflow](#️-gameplay-workflow)
 - [🛠 Tech Stack](#-tech-stack)
 - [📋 Prerequisites](#-prerequisites)
 - [🚀 Run Locally](#-run-locally)
@@ -40,6 +47,17 @@ A browser arcade racer that runs entirely in code — every car, circuit, textur
 - **Three living circuits:** Desert sunset at Red Mesa, alpine morning at Pine Ridge, and a neon night street race at Neon Bay — each with its own skyline, kerbs and DRS zones.
 - **Fully procedural:** Cars, circuits, grandstands, trees, city skylines, liveries and even the engine audio are generated in code. Zero asset downloads.
 - **Built to run anywhere:** Dynamic resolution governor, LOD cars, chunk-culled scenery and 4 graphics presets keep it smooth on weak integrated GPUs.
+
+---
+
+## 🎞️ Gameplay Workflow
+
+![NitroFury flow: menu, garage, race, cockpit](docs/anim/workflow.gif)
+
+1. **Pick your circuit** — Red Mesa, Pine Ridge or Neon Bay from the menu cards.
+2. **Build your ride** — Open the Garage, buy a car, pick a paint, spend coins on upgrades.
+3. **Race** — Perfect-launch at lights-out, chain drifts and close passes for nitro and coins, pit when tyres fade.
+4. **Live the cockpit** — Switch cameras mid-race (`C`), chase rivals in first person.
 
 ---
 
@@ -209,3 +227,7 @@ The suite covers a complete digital-input lap, runoff grip parity, sector timing
 ## 📝 License
 
 This project is open-source and available under the [MIT License](LICENSE).
+
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=80&section=footer" width="100%"/>
+</p>
